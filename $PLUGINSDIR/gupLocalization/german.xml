@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Copyright 2021 Don HO <don.h@free.fr>
+
+    This file is part of GUP for Notepad++
+
+    GUP for Notepad++ is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Lesser General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    GUP for Notepad++ is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Lesser General Public License for more details.
+
+    You should have received a copy of the GNU Lesser General Public License
+    along with GUP.  If not, see <http://www.gnu.org/licenses/>.
+-->
+
+<!-- This file is optional.-->
+
+<GUP_NativeLangue name = "Deutsch" version="5.1.3">
+	<PopupMessages>
+		<MSGID_UPDATETITLE content="Notepad++ Update verfügbar" />
+		<MSGID_UPDATEAVAILABLE content="Ein Update ist verfügbar. Möchten Sie es herunterladen und installieren?" />
+		<MSGID_VERSIONCURRENT content="Aktuelle Version:" />
+		<MSGID_VERSIONNEW content="Verfügbare Version:" />
+		<MSGID_UPDATEYES content="Ja" />
+		<MSGID_UPDATEYESSILENT content="Ja (ohne Rückfrage)" />
+		<MSGID_UPDATENo content="Nein" />
+		<MSGID_UPDATENEVER content="Niemals" />
+		
+		<MSGID_DOWNLOADPAGE content="Die Download-Seite öffnen" />
+		<MSGID_MOREINFO content="mehr Informationen" />
+		<!-- $MSGID_DOWNLOADPAGE$ and $MSGID_MOREINFO$ are place holders, don't translate them -->
+		<MSGID_GOTODOWNLOADPAGETEXT content="Es ist derzeit kein Update verfügbar.&#xD;&#xD;Oder die neueste Version wurde noch nicht für die Allgemeinheit freigegeben ($MSGID_MOREINFO$)&#xD;&#xD;$MSGID_DOWNLOADPAGE$ um Notepad++ manuell zu aktualisieren." />
+
+		<MSGID_DOWNLOADSTOPPED content="Das Herunterladen wurde durch den Benutzer gestoppt. Das Update wurde abgebrochen." />
+		<MSGID_CLOSEAPP content=" wird ausgeführt.&#xD;Der Updater wird die Anwendung beenden um die Installation vorzunehmen.&#xD;&#xD;Fortfahren?" />
+		<MSGID_ABORTORNOT content="Möchten Sie das Herunterladen des Updates wirklich abbrechen?" />
+		<MSGID_UNZIPFAILED content="Entpacken fehlgeschlagen: Fehlende Benutzerrechte oder Archiv defekt" />
+	</PopupMessages>
+</GUP_NativeLangue>

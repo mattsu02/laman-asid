@@ -1,0 +1,11 @@
+node_modules
+.grok
+dist
+.output
+.vercel
+.env
+.env.*
+screenshots
+attachments
+artifacts
+*.zip
