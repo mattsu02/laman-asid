@@ -76,6 +76,7 @@ export type MyApplication = {
   status: ApplicationStatus;
   paymentAmount: string | null;
   paymentStatus: PaymentStatus;
+  bayAssigned: boolean;
   receiptPath: string | null;
   letterPath: string | null;
   licencePath: string | null;
@@ -264,6 +265,7 @@ function mapApplication(row: AppRow): MyApplication {
     status,
     paymentAmount: row.payment_amount,
     paymentStatus,
+    bayAssigned: Boolean(row.slot_id),
     receiptPath: row.receipt_path,
     letterPath: row.letter_path,
     licencePath: row.licence_path,
@@ -377,8 +379,25 @@ export const listMyApplications = createServerFn({ method: "GET" })
       where a.user_id = ${context.userId}
       order by a.created_at desc
     `;
-    return { applications: apps.map(mapApplication) };
+    return { applications: apps.map((row) => hideBayUntilPaid(mapApplication(row))) };
   });
+
+function hideBayUntilPaid(app: MyApplication): MyApplication {
+  if (app.paymentStatus === "paid") return app;
+  return {
+    ...app,
+    slotId: null,
+    slotCode: "",
+    zoneName: "",
+    dormName: "",
+    events: app.events.map((event) => {
+      if (event.action === "bay_assigned") return { ...event, detail: "" };
+      if (event.action !== "accepted") return event;
+      const amount = event.detail.match(/RM [\d,.]+/);
+      return { ...event, detail: amount?.[0] ?? "" };
+    }),
+  };
+}
 
 export const submitApplication = createServerFn({ method: "POST" })
   .validator((input: unknown) => {

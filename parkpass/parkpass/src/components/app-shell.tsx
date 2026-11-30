@@ -5,6 +5,7 @@ import { useCurrentUserState, type AppUser } from "@/lib/auth/use-current-user";
 import { bootstrapMe } from "@/lib/parkpass/api";
 import { stashNext } from "@/lib/parkpass/next-path";
 import { Spinner } from "@/components/spinner";
+import { applicantGuide, guideSeen } from "@/lib/parkpass/guide";
 import type { Role } from "@/lib/parkpass/schema";
 
 type MeContextValue = {
@@ -84,8 +85,17 @@ export function useMe() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { role } = useMe();
+  const { role, authPending, mePending, user } = useMe();
   const staff = role === "admin" || role === "viewer";
+
+  useEffect(() => {
+    if (authPending) return;
+    if (user && (mePending || !role)) return;
+    if (staff) return;
+    if (guideSeen()) return;
+    void applicantGuide();
+  }, [authPending, mePending, user, role, staff]);
+
   return (
     <div className="shell">
       <header className="topbar">
@@ -115,7 +125,11 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link to="/gate" aria-current={pathname === "/gate" ? "page" : undefined}>
               Gate list
             </Link>
-          ) : null}
+          ) : (
+            <button type="button" className="nav-help" onClick={() => void applicantGuide()}>
+              How to apply
+            </button>
+          )}
         </nav>
         <AuthSlot />
       </header>

@@ -6,6 +6,7 @@ import { submitApplication } from "@/lib/parkpass/api";
 import { uploadPrivateFile } from "@/lib/parkpass/files";
 import { stashNext } from "@/lib/parkpass/next-path";
 import { applicationFieldsSchema } from "@/lib/parkpass/schema";
+import { rentalQuote } from "@/lib/parkpass/format";
 import { alertError, alertSuccess } from "@/lib/parkpass/alert";
 
 export function ApplyForm() {
@@ -141,6 +142,12 @@ export function ApplyForm() {
             {fieldErrors.endDate ? <span className="err">{fieldErrors.endDate}</span> : null}
           </label>
         </div>
+        {(() => {
+          const quote = rentalQuote(startDate, endDate);
+          return quote ? (
+            <p className="hint">RM80 per 30 days, counting both dates. {quote.days} days comes to RM {quote.amount}. Staff can adjust this.</p>
+          ) : null;
+        })()}
       </section>
       <section className="step">
         <h3 className="step-title"><span className="step-no">03</span> Documents</h3>

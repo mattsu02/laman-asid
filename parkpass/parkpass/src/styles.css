@@ -134,7 +134,8 @@
   .nav { overflow: visible; }
 }
 
-.nav a {
+.nav a,
+.nav-help {
   color: var(--color-muted);
   text-decoration: none;
   min-height: 44px;
@@ -144,6 +145,7 @@
   font-weight: 600;
   font-size: 0.92rem;
   border-bottom: 2px solid transparent;
+  background: transparent;
 }
 
 .nav a[aria-current="page"] {
@@ -831,10 +833,33 @@
   color: #1a1a1a !important;
   border-radius: 0 !important;
 }
+.park-swal .swal2-deny,
 .park-swal .swal2-cancel {
   background: #3a3a3a !important;
   color: #f6f3ec !important;
   border-radius: 0 !important;
+}
+
+.pay-status { font-weight: 700; }
+.pay-status::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.05em;
+}
+.pay-unpaid { color: var(--color-cone); }
+.pay-pending_verification { color: var(--color-signal); }
+.pay-paid { color: #3dbe7a; }
+
+.hint {
+  display: block;
+  margin: 0.35rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
 }
 
 .file-viewer {

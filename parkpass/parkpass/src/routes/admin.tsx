@@ -23,7 +23,7 @@ import {
   type StaffZone,
 } from "@/lib/parkpass/api";
 import { apiUrl, deliverFile, downloadName, fetchPrivateFile, openPrivateFile, uploadPrivateFile } from "@/lib/parkpass/files";
-import { endingThisMonth, formatDate, formatRm, paymentLabel, roleLabel, statusLabel } from "@/lib/parkpass/format";
+import { endingThisMonth, formatDate, formatRm, paymentLabel, rentalQuote, roleLabel, statusLabel } from "@/lib/parkpass/format";
 import { pageMeta, zoneSchema, type Role, type SlotStatus } from "@/lib/parkpass/schema";
 import { alertConfirm, alertError, alertSuccess } from "@/lib/parkpass/alert";
 
@@ -575,13 +575,18 @@ function ReviewCard({
   isAdmin: boolean;
   onChange: () => void;
 }) {
-  const [amount, setAmount] = useState(row.paymentAmount ?? "");
+  const quote = rentalQuote(row.startDate, row.endDate);
+  const [amount, setAmount] = useState(row.paymentAmount ?? quote?.amount ?? "");
   const [slotId, setSlotId] = useState(row.slotId ?? "");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setSlotId(row.slotId ?? "");
   }, [row.slotId]);
+
+  useEffect(() => {
+    setAmount(row.paymentAmount ?? rentalQuote(row.startDate, row.endDate)?.amount ?? "");
+  }, [row.paymentAmount, row.startDate, row.endDate]);
 
   async function act(action: "accept" | "reject" | "mark_paid" | "set_amount" | "attach_letter" | "assign_slot", letterPath?: string) {
     if (action === "reject") {
@@ -651,7 +656,7 @@ function ReviewCard({
         <div><dt>Color</dt><dd>{row.vehicleColor}</dd></div>
         <div><dt>Starts</dt><dd>{formatDate(row.startDate)}</dd></div>
         <div><dt>Ends</dt><dd>{formatDate(row.endDate)}</dd></div>
-        <div><dt>Payment</dt><dd>{formatRm(row.paymentAmount)} · {paymentLabel(row.paymentStatus)}</dd></div>
+        <div><dt>Payment</dt><dd>{formatRm(row.paymentAmount)} · <span className={`pay-status pay-${row.paymentStatus}`}>{paymentLabel(row.paymentStatus)}</span></dd></div>
       </dl>
       <div className="stack">
         {row.licencePath ? (
@@ -682,7 +687,8 @@ function ReviewCard({
           </label>
           <label className="field">
             <span>Amount (RM)</span>
-            <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" placeholder="50.00" />
+            <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" placeholder="80.00" />
+            {quote ? <small className="hint">RM80 per 30 days. Suggested for {quote.days} days: RM {quote.amount}. You can change it.</small> : null}
           </label>
           <button type="button" className="btn btn-signal" disabled={busy} onClick={() => void act("accept")}>{busy ? <Spinner /> : null}Accept</button>
           <button type="button" className="btn btn-cone" disabled={busy} onClick={() => void act("reject")}>{busy ? <Spinner /> : null}Reject</button>
@@ -713,6 +719,7 @@ function ReviewCard({
           <label className="field">
             <span>Amount (RM)</span>
             <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" />
+            {quote ? <small className="hint">Suggested for {quote.days} days: RM {quote.amount}</small> : null}
           </label>
           <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void act("set_amount")}>{busy ? <Spinner /> : null}Set amount</button>
           <button type="button" className="btn btn-signal" disabled={busy || !row.receiptPath} onClick={() => void act("mark_paid")}>

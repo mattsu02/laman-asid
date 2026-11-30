@@ -188,7 +188,13 @@ function ApplicationCard({
   return (
     <article className="app-card stack">
       <div className="spread">
-        <h3>{row.slotCode ? `${row.zoneName} · ${row.slotCode}` : "Bay not assigned yet"}</h3>
+        <h3>
+          {row.paymentStatus === "paid" && row.slotCode
+            ? `${row.zoneName} · ${row.slotCode}`
+            : row.status === "accepted" && row.bayAssigned
+              ? "Bay reserved"
+              : "Bay not assigned yet"}
+        </h3>
         <span className={row.status === "rejected" || row.status === "ended" ? "stamp stamp-cone" : "stamp"}>{statusLabel(row.status)}</span>
       </div>
       <PermitHistory events={row.events} />
@@ -213,8 +219,11 @@ function ApplicationCard({
       {row.status === "accepted" ? (
         <div className="stack">
           <p className="meta-line">
-            Payment {formatRm(row.paymentAmount)} · {paymentLabel(row.paymentStatus)}
+            Payment {formatRm(row.paymentAmount)} · <span className={`pay-status pay-${row.paymentStatus}`}>{paymentLabel(row.paymentStatus)}</span>
           </p>
+          {row.paymentStatus !== "paid" ? (
+            <p className="notice">The approval letter is not issued until staff confirm this payment. The bay stays hidden until then.</p>
+          ) : null}
           <div className="pay-account">
             <p className="kicker">Pay into this account</p>
             <p><span className="pay-label">Bank</span> Bank Islam Malaysia Berhad</p>

@@ -13,6 +13,16 @@ export function formatRm(amount: string | number | null | undefined): string {
   return `RM ${formatted}`;
 }
 
+export function rentalQuote(start: string | null | undefined, end: string | null | undefined): { days: number; amount: string } | null {
+  if (!start || !end) return null;
+  const from = Date.parse(`${start.slice(0, 10)}T00:00:00Z`);
+  const to = Date.parse(`${end.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(from) || !Number.isFinite(to) || to < from) return null;
+  const days = Math.round((to - from) / 86_400_000) + 1;
+  const cents = Math.round((days * 8_000) / 30);
+  return { days, amount: (cents / 100).toFixed(2) };
+}
+
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   const [year, month, day] = iso.slice(0, 10).split("-");
