@@ -5,6 +5,18 @@ import { formatRm } from "@/lib/parkpass/format";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import evolusiB64 from "./letterhead/evolusi.png.b64?raw";
 import uitmB64 from "./letterhead/uitm-dengkil.png.b64?raw";
+import jawi01 from "./letterhead/jawi/01.png.b64?raw";
+import jawi02 from "./letterhead/jawi/02.png.b64?raw";
+import jawi03 from "./letterhead/jawi/03.png.b64?raw";
+import jawi04 from "./letterhead/jawi/04.png.b64?raw";
+import jawi05 from "./letterhead/jawi/05.png.b64?raw";
+import jawi06 from "./letterhead/jawi/06.png.b64?raw";
+import jawi07 from "./letterhead/jawi/07.png.b64?raw";
+import jawi08 from "./letterhead/jawi/08.png.b64?raw";
+import jawi09 from "./letterhead/jawi/09.png.b64?raw";
+import jawi10 from "./letterhead/jawi/10.png.b64?raw";
+import jawi11 from "./letterhead/jawi/11.png.b64?raw";
+import jawi12 from "./letterhead/jawi/12.png.b64?raw";
 
 const REF = "100-UITMSEL(JKTSRN.1/1)";
 const PAGE_W = 595.28;
@@ -52,22 +64,59 @@ function slashDate(iso: string | null): string {
   return `${Number(day)}/${Number(month)}/${year}`;
 }
 
-function issuedOn(date: Date): { hijri: string; gregorian: string } {
-  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  const gregorian = `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
-  try {
-    const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }).formatToParts(date);
-    const day = parts.find((part) => part.type === "day")?.value ?? "";
-    const month = parts.find((part) => part.type === "month")?.value ?? "";
-    const year = parts.find((part) => part.type === "year")?.value ?? "";
-    return { hijri: `${year}H ${day} ${month}`, gregorian };
-  } catch {
-    return { hijri: "", gregorian };
+const JAWI_B64 = [jawi01, jawi02, jawi03, jawi04, jawi05, jawi06, jawi07, jawi08, jawi09, jawi10, jawi11, jawi12];
+const GREGORIAN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const HIJRI_LEAP_YEARS = new Set([2, 5, 7, 10, 13, 16, 18, 21, 24, 26, 29]);
+
+function gregorianToJd(year: number, month: number, day: number): number {
+  const a = Math.floor((14 - month) / 12);
+  const y = year + 4800 - a;
+  const m = month + 12 * a - 3;
+  return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+}
+
+function isHijriLeap(year: number): boolean {
+  return HIJRI_LEAP_YEARS.has(((year - 1) % 30) + 1);
+}
+
+/** Civil Hijri date used on UiTM letters. 15 September 2026 is 3 Rabiulakhir 1448H. */
+function hijriFromCivil(year: number, month: number, day: number): { day: number; month: number; year: number } {
+  let days = gregorianToJd(year, month, day) - 1948439;
+  const cycle = Math.floor(days / 10631);
+  let rem = days - cycle * 10631;
+  let hy = cycle * 30 + 1;
+  while (true) {
+    const len = isHijriLeap(hy) ? 355 : 354;
+    if (rem < len) break;
+    rem -= len;
+    hy += 1;
   }
+  const lengths = [30, 29, 30, 29, 30, 29, 30, 29, 30, 29, 30, isHijriLeap(hy) ? 30 : 29];
+  let hm = 0;
+  while (hm < 11 && rem >= lengths[hm]) {
+    rem -= lengths[hm];
+    hm += 1;
+  }
+  return { day: rem + 1, month: hm + 1, year: hy };
+}
+
+function issuedOn(date: Date): { hijri: string; monthIndex: number; gregorian: string } {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kuala_Lumpur",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+  }).formatToParts(date);
+  const num = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  const day = num("day");
+  const month = num("month");
+  const year = num("year");
+  const hijri = hijriFromCivil(year, month, day);
+  return {
+    hijri: `${hijri.year}H ${hijri.day}`,
+    monthIndex: hijri.month - 1,
+    gregorian: `${day} ${GREGORIAN_MONTHS[month - 1]} ${year}`,
+  };
 }
 
 function kolej(name: string | null): string {
@@ -123,7 +172,7 @@ function drawFooter(page: PDFPage, font: PDFFont, bold: PDFFont) {
   });
 }
 
-function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont, evolusi: PDFImage, uitm: PDFImage) {
+function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont, evolusi: PDFImage, uitm: PDFImage, jawi: PDFImage[]) {
   const issued = issuedOn(new Date());
   const name = row.full_name?.trim() || "—";
   const address = (row.address ?? "").trim() || "—";
@@ -135,31 +184,55 @@ function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont
     "(Bayaran Sewaan Ruang hendaklah dibayar ke nombor akaun 12261010006588 - Bank Islam Malaysia Berhad atas nama Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil).";
 
   const page = pdf.addPage([PAGE_W, PAGE_H]);
-  page.drawText("uitm.edu.my", { x: 48, y: PAGE_H - 28, size: 9, font, color: rgb(0, 0, 0) });
-  const logoH = 40;
-  const evolusiW = evolusi.width * (logoH / evolusi.height);
-  const uitmW = uitm.height > 0 ? uitm.width * (logoH / uitm.height) : logoH;
-  const logoY = PAGE_H - 36 - logoH;
-  page.drawImage(evolusi, { x: 48, y: logoY, width: evolusiW, height: logoH });
-  page.drawImage(uitm, { x: 48 + evolusiW + 16, y: logoY, width: uitmW, height: logoH });
-  const ruleY = logoY - 8;
-  page.drawLine({
-    start: { x: 48, y: ruleY },
-    end: { x: PAGE_W - 48, y: ruleY },
-    thickness: 1,
-    color: rgb(0, 0, 0),
+  const barH = 20;
+  page.drawRectangle({ x: 0, y: PAGE_H - barH, width: PAGE_W, height: barH, color: rgb(0, 0, 0) });
+  const site = "www.uitm.edu.my";
+  const siteSize = 9;
+  page.drawText(site, {
+    x: (PAGE_W - font.widthOfTextAtSize(site, siteSize)) / 2,
+    y: PAGE_H - 14,
+    size: siteSize,
+    font,
+    color: rgb(1, 1, 1),
   });
 
-  let y = ruleY - 20;
+  const logoH = 52;
+  const evolusiW = evolusi.width * (logoH / evolusi.height);
+  const uitmW = uitm.width * (logoH / uitm.height);
+  const logoGap = 14;
+  const logosW = evolusiW + logoGap + uitmW;
+  const logosX = (PAGE_W - logosW) / 2;
+  const logoY = PAGE_H - barH - 10 - logoH;
+  page.drawImage(evolusi, { x: logosX, y: logoY, width: evolusiW, height: logoH });
+  page.drawImage(uitm, { x: logosX + evolusiW + logoGap, y: logoY, width: uitmW, height: logoH });
+
+  let y = logoY - 26;
   page.drawText("JAWATANKUASA TEKNIKAL", { x: 48, y, size: 11, font: bold });
-  page.drawText(`Surat kami : ${REF}`, { x: 300, y, size: 10, font });
-  y -= 14;
+  const colonX = 392;
+  const valueX = colonX + 12;
+  const drawMeta = (label: string, at: number) => {
+    page.drawText(label, { x: colonX - font.widthOfTextAtSize(label, 11) - 6, y: at, size: 11, font });
+    page.drawText(":", { x: colonX, y: at, size: 11, font });
+  };
+  drawMeta("Surat kami", y);
+  page.drawText(REF, { x: valueX, y, size: 11, font });
+  y -= 15;
   page.drawText("SEWA RUANG NIAGA (JKTSRN)", { x: 48, y, size: 11, font: bold });
-  page.drawText(`Tarikh : ${issued.hijri || issued.gregorian}`, { x: 300, y, size: 10, font });
-  if (issued.hijri) {
-    y -= 13;
-    page.drawText(issued.gregorian, { x: 338, y, size: 10, font });
+  drawMeta("Tarikh", y);
+  page.drawText(issued.hijri, { x: valueX, y, size: 11, font });
+  const month = jawi[issued.monthIndex];
+  if (month) {
+    const monthH = 13;
+    const monthW = month.width * (monthH / month.height);
+    page.drawImage(month, {
+      x: valueX + font.widthOfTextAtSize(`${issued.hijri} `, 11),
+      y: y - 3,
+      width: monthW,
+      height: monthH,
+    });
   }
+  y -= 14;
+  page.drawText(issued.gregorian, { x: valueX, y, size: 11, font });
 
   y -= 28;
   page.drawText(name, { x: 48, y, size: 11, font: bold });
@@ -379,7 +452,8 @@ export async function handleApprovalPack(request: Request, applicationId: string
   const bold = await pdf.embedFont(StandardFonts.TimesRomanBold);
   const evolusi = await pdf.embedPng(logoBytes(evolusiB64));
   const uitm = await pdf.embedPng(logoBytes(uitmB64));
-  drawLetter(pdf, row, font, bold, evolusi, uitm);
+  const jawi = await Promise.all(JAWI_B64.map((raw) => pdf.embedPng(logoBytes(raw))));
+  drawLetter(pdf, row, font, bold, evolusi, uitm, jawi);
 
   const missing: string[] = [];
   for (const item of attachments) {
