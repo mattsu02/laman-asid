@@ -89,7 +89,7 @@ export function ApplyForm() {
       <p className="kicker">Permit application</p>
       <h2>Apply for a bay</h2>
       <p className="lede">Staff assign the parking spot. Tell them the dates you need the stall, from the start date through the end date.</p>
-      <p className="next-note">Documents must be a PDF or image, 10MB or smaller. If the permit is accepted, you pay the RM amount and upload a receipt.</p>
+      <p className="next-note">Documents must be a PDF or image, 10MB or smaller. If the permit is accepted, transfer the RM amount to Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil (Bank Islam 12261010006588) and upload the receipt.</p>
       {!authPending && !user ? <p className="notice">Sign in to submit. Your details stay on this page until you do.</p> : null}
       {notice ? <p className="err">{notice}</p> : null}
       <section className="step">

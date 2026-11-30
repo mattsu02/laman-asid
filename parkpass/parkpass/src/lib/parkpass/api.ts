@@ -331,7 +331,7 @@ export const bootstrapMe = createServerFn({ method: "POST" })
 
 export const listMyApplications = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .handler(async ({ context }): Promise<{ applications: MyApplication[]; qrReady: boolean }> => {
+  .handler(async ({ context }): Promise<{ applications: MyApplication[] }> => {
     const sql = await getSql();
     await roleOf(sql, context.userId);
     await sql`select expire_permits()`;
@@ -377,10 +377,7 @@ export const listMyApplications = createServerFn({ method: "GET" })
       where a.user_id = ${context.userId}
       order by a.created_at desc
     `;
-    const qr = await sql<{ ok: boolean }>`
-      select exists(select 1 from storage_objects where path = 'qr/payment') as ok
-    `;
-    return { applications: apps.map(mapApplication), qrReady: Boolean(qr[0]?.ok) };
+    return { applications: apps.map(mapApplication) };
   });
 
 export const submitApplication = createServerFn({ method: "POST" })
@@ -461,7 +458,7 @@ async function requireAdmin(sql: Sql, userId: string): Promise<void> {
 
 export const listStaffApplications = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .handler(async ({ context }): Promise<{ applications: StaffApplication[]; slots: AssignableSlot[]; qrReady: boolean }> => {
+  .handler(async ({ context }): Promise<{ applications: StaffApplication[]; slots: AssignableSlot[] }> => {
     const sql = await getSql();
     await requireStaff(sql, context.userId);
     await sql`select expire_permits()`;
@@ -527,11 +524,7 @@ export const listStaffApplications = createServerFn({ method: "GET" })
         case when s.code ~ '[0-9]' then nullif(regexp_replace(s.code, '[^0-9]', '', 'g'), '')::int else 9999 end,
         s.code
     `;
-    const qr = await sql<{ ok: boolean }>`
-      select exists(select 1 from storage_objects where path = 'qr/payment') as ok
-    `;
     return {
-      qrReady: Boolean(qr[0]?.ok),
       slots: open.map((row) => ({ id: row.id, label: row.label })),
       applications: rows.map((row) => ({
         ...mapApplication(row),
@@ -869,15 +862,4 @@ export const assignRole = createServerFn({ method: "POST" })
       const message = err instanceof Error && err.message === "Forbidden" ? "Forbidden" : parkpassMessage(err);
       return { ok: false, message };
     }
-  });
-
-export const qrStatus = createServerFn({ method: "GET" })
-  .middleware([authMiddleware])
-  .handler(async ({ context }): Promise<{ qrReady: boolean }> => {
-    const sql = await getSql();
-    await roleOf(sql, context.userId);
-    const rows = await sql<{ ok: boolean }>`
-      select exists(select 1 from storage_objects where path = 'qr/payment') as ok
-    `;
-    return { qrReady: Boolean(rows[0]?.ok) };
   });

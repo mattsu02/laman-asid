@@ -544,13 +544,27 @@
 .meta-line { margin: 0; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .app-card h3, .zone-card h3 { margin: 0; font-size: 1.85rem; }
 
-.qr-frame {
-  width: min(14rem, 100%);
-  background: var(--color-chalk);
-  padding: 0.55rem;
+.pay-account {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--color-signal);
+  background: color-mix(in srgb, var(--color-signal) 8%, transparent);
 }
-
-.qr-frame img { display: block; width: 100%; height: auto; }
+.pay-account p { margin: 0; }
+.pay-label {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.acct-no {
+  font-size: 1.35rem;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
 
 .state-screen, .crash {
   min-height: 60vh;

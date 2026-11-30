@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { RequireAuth } from "@/components/app-shell";
 import { PermitHistory } from "@/components/permit-history";
-import { DocButton, DownloadButton, PrivateImage, StoredFile } from "@/components/file-bits";
+import { DocButton, DownloadButton, StoredFile } from "@/components/file-bits";
 import { Spinner } from "@/components/spinner";
 import { listMyApplications, sendReceipt, type MyApplication } from "@/lib/parkpass/api";
 import { downloadName, uploadPrivateFile } from "@/lib/parkpass/files";
@@ -30,7 +30,6 @@ function ApplicationsPage() {
 
 function ApplicationsBody() {
   const [rows, setRows] = useState<MyApplication[] | null>(null);
-  const [qrReady, setQrReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<ApplicationStatus>("pending");
@@ -43,7 +42,6 @@ function ApplicationsBody() {
       .then((result) => {
         if (cancel) return;
         setRows(result.applications);
-        setQrReady(result.qrReady);
         setError(null);
       })
       .catch((err: unknown) => {
@@ -119,7 +117,7 @@ function ApplicationsBody() {
       ) : (
         <div className="stack">
           {visible.map((row) => (
-            <ApplicationCard key={row.id} row={row} qrReady={qrReady} onChange={() => setTick((value) => value + 1)} />
+            <ApplicationCard key={row.id} row={row} onChange={() => setTick((value) => value + 1)} />
           ))}
         </div>
       )}
@@ -149,17 +147,15 @@ function TabButton({
 
 function ApplicationCard({
   row,
-  qrReady,
   onChange,
 }: {
   row: MyApplication;
-  qrReady: boolean;
   onChange: () => void;
 }) {
   const [receipt, setReceipt] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const canPay = row.paymentAmount !== null && qrReady && row.paymentStatus !== "paid";
+  const canPay = row.paymentAmount !== null && row.paymentStatus !== "paid";
 
   async function submitReceipt() {
     if (!receipt) {
@@ -219,16 +215,19 @@ function ApplicationCard({
           <p className="meta-line">
             Payment {formatRm(row.paymentAmount)} · {paymentLabel(row.paymentStatus)}
           </p>
-          {qrReady ? <PrivateImage path="qr/payment" alt="Payment QR code" /> : <p className="notice">QR not set yet</p>}
+          <div className="pay-account">
+            <p className="kicker">Pay into this account</p>
+            <p><span className="pay-label">Bank</span> Bank Islam Malaysia Berhad</p>
+            <p><span className="pay-label">Account name</span> Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil</p>
+            <p><span className="pay-label">Account number</span> <strong className="acct-no">12261010006588</strong></p>
+          </div>
           {row.paymentStatus !== "paid" ? (
             <div className="stack">
-              {!canPay ? (
-                <p className="muted">
-                  {row.paymentAmount === null ? "Amount not set yet. " : ""}
-                  {!qrReady ? "QR not set yet. " : ""}
-                  You can upload a receipt once both are ready.
-                </p>
-              ) : null}
+              {row.paymentAmount === null ? (
+                <p className="muted">Amount not set yet. You can upload a receipt once staff set the amount.</p>
+              ) : (
+                <p className="muted">Transfer the amount above, then upload the receipt.</p>
+              )}
               <label className="field">
                 <span>Payment receipt</span>
                 <input

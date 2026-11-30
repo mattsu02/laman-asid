@@ -3,14 +3,13 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { RequireAuth, RequireStaff, useMe } from "@/components/app-shell";
 import { PermitHistory } from "@/components/permit-history";
 import { getBearerToken } from "@/lib/auth/client";
-import { DocButton, PrivateImage, StoredFile } from "@/components/file-bits";
+import { DocButton, StoredFile } from "@/components/file-bits";
 import { LoadingBlock, Spinner } from "@/components/spinner";
 import {
   assignRole,
   listStaffApplications,
   listStaffZones,
   listUsers,
-  qrStatus,
   removeBayPhoto,
   removeSlot,
   removeZone,
@@ -28,12 +27,12 @@ import { endingThisMonth, formatDate, formatRm, paymentLabel, roleLabel, statusL
 import { pageMeta, zoneSchema, type Role, type SlotStatus } from "@/lib/parkpass/schema";
 import { alertConfirm, alertError, alertSuccess } from "@/lib/parkpass/alert";
 
-type Tab = "zones" | "applications" | "letters" | "qr" | "users";
+type Tab = "zones" | "applications" | "letters" | "users";
 
 export const Route = createFileRoute("/admin")({
   validateSearch: (search: Record<string, unknown>): { tab?: Tab } => {
     const tab = search.tab;
-    if (tab === "zones" || tab === "applications" || tab === "letters" || tab === "qr" || tab === "users") return { tab };
+    if (tab === "zones" || tab === "applications" || tab === "letters" || tab === "users") return { tab };
     return {};
   },
   head: () =>
@@ -71,13 +70,11 @@ function AdminDesk() {
         <TabLink tab="applications" current={tab}>Applications</TabLink>
         {isAdmin ? <TabLink tab="letters" current={tab}>Approval letter generation</TabLink> : null}
         <TabLink tab="zones" current={tab}>Zones & slots</TabLink>
-        <TabLink tab="qr" current={tab}>Payment QR</TabLink>
         {isAdmin ? <TabLink tab="users" current={tab}>Users & roles</TabLink> : null}
       </nav>
       {tab === "zones" ? <ZonesPanel isAdmin={isAdmin} /> : null}
       {tab === "applications" ? <ApplicationsPanel isAdmin={isAdmin} /> : null}
       {tab === "letters" && isAdmin ? <LettersPanel /> : null}
-      {tab === "qr" ? <QrPanel isAdmin={isAdmin} /> : null}
       {tab === "users" && isAdmin ? <UsersPanel /> : null}
     </section>
   );
@@ -737,54 +734,6 @@ function ReviewCard({
       ) : null}
       <PermitHistory events={row.events} />
     </article>
-  );
-}
-
-function QrPanel({ isAdmin }: { isAdmin: boolean }) {
-  const [ready, setReady] = useState<boolean | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    let cancel = false;
-    qrStatus()
-      .then((result) => {
-        if (!cancel) setReady(result.qrReady);
-      })
-      .catch(() => {
-        if (!cancel) void alertError("Couldn't check the QR code");
-      });
-    return () => {
-      cancel = true;
-    };
-  }, [tick]);
-
-  async function onFile(file: File | null) {
-    if (!file) return;
-    setBusy(true);
-    try {
-      await uploadPrivateFile(file, "qr");
-      void alertSuccess("QR updated");
-      setTick((value) => value + 1);
-    } catch (err) {
-      void alertError("Upload failed", err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section className="panel stack">
-      <h2>Payment QR</h2>
-      <p className="muted">One code for every accepted permit. Applicants pay this amount externally, in RM.</p>
-      {ready === null ? <LoadingBlock label="Checking QR…" /> : ready ? <PrivateImage path="qr/payment" alt="Campus payment QR code" /> : <p className="notice">QR not set yet</p>}
-      {isAdmin ? (
-        <label className="field">
-          <span>Upload or replace</span>
-          <input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={(event) => void onFile(event.target.files?.[0] ?? null)} />
-        </label>
-      ) : null}
-    </section>
   );
 }
 

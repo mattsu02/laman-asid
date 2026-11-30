@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { downloadPrivateFile, fetchPrivateFile, openPrivateFile } from "@/lib/parkpass/files";
-import { LoadingBlock, Spinner } from "@/components/spinner";
+import { useState } from "react";
+import { downloadPrivateFile, openPrivateFile } from "@/lib/parkpass/files";
+import { Spinner } from "@/components/spinner";
 import { alertError } from "@/lib/parkpass/alert";
 
 export function DocButton({ path, label }: { path: string; label: string }) {
@@ -93,37 +93,5 @@ export function DownloadButton({ path, filename, label }: { path: string; filena
       </button>
       {error ? <span className="err">{error}</span> : null}
     </span>
-  );
-}
-
-export function PrivateImage({ path, alt }: { path: string; alt: string }) {
-  const [url, setUrl] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    let revoke = "";
-    let cancel = false;
-    fetchPrivateFile(path)
-      .then((file) => {
-        if (cancel) {
-          URL.revokeObjectURL(file.url);
-          return;
-        }
-        revoke = file.url;
-        setUrl(file.url);
-      })
-      .catch(() => {
-        if (!cancel) setFailed(true);
-      });
-    return () => {
-      cancel = true;
-      if (revoke) URL.revokeObjectURL(revoke);
-    };
-  }, [path]);
-  if (failed) return <p className="err">Could not load the QR code.</p>;
-  if (!url) return <LoadingBlock label="Loading QR…" />;
-  return (
-    <div className="qr-frame">
-      <img src={url} alt={alt} />
-    </div>
   );
 }
