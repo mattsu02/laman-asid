@@ -8,10 +8,12 @@ import { stashNext } from "@/lib/parkpass/next-path";
 import { applicationFieldsSchema } from "@/lib/parkpass/schema";
 import { rentalQuote } from "@/lib/parkpass/format";
 import { alertError, alertSuccess } from "@/lib/parkpass/alert";
+import { textOf, useI18n } from "@/lib/parkpass/i18n";
 
 export function ApplyForm() {
   const router = useRouter();
   const { user, authPending } = useMe();
+  const { t, lang } = useI18n();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
@@ -43,15 +45,15 @@ export function ApplyForm() {
       const errors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
         const key = String(issue.path[0] ?? "");
-        if (key && !errors[key]) errors[key] = issue.message;
+        if (key && !errors[key]) errors[key] = textOf(lang, issue.message);
       }
       setFieldErrors(errors);
       return;
     }
     setFieldErrors({});
     if (!licence || !insurance || !roadTax || !ic) {
-      setNotice("Upload your driving licence, vehicle insurance, road tax, and identification card.");
-      void alertError("Documents missing", "Upload your driving licence, vehicle insurance, road tax, and identification card.");
+      setNotice(t.docsMissing);
+      void alertError(t.docsMissingTitle, t.docsMissing);
       return;
     }
     setBusy(true);
@@ -70,16 +72,16 @@ export function ApplyForm() {
         },
       });
       if (!result.ok) {
-        setNotice(result.message);
-        void alertError("Application not sent", result.message);
+        setNotice(textOf(lang, result.message));
+        void alertError(t.appNotSent, textOf(lang, result.message));
         return;
       }
-      await alertSuccess("Application sent", "Staff will review it and assign a bay.");
+      await alertSuccess(t.appSent, t.appSentBody);
       await router.navigate({ to: "/applications" });
     } catch (err) {
-      const text = err instanceof Error ? err.message : "Something went wrong. Please try again.";
-      setNotice(text);
-      void alertError("Application not sent", text);
+      const text = err instanceof Error ? err.message : t.genericError;
+      setNotice(textOf(lang, text));
+      void alertError(t.appNotSent, textOf(lang, text));
     } finally {
       setBusy(false);
     }
@@ -87,57 +89,57 @@ export function ApplyForm() {
 
   return (
     <form className="ticket stack" onSubmit={onSubmit}>
-      <p className="kicker">Permit application</p>
-      <h2>Apply for a bay</h2>
-      <p className="lede">Staff assign the parking spot. Tell them the dates you need the stall, from the start date through the end date.</p>
-      <p className="next-note">Documents must be a PDF or image, 10MB or smaller. If the permit is accepted, transfer the RM amount to Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil (Bank Islam 12261010006588) and upload the receipt.</p>
-      {!authPending && !user ? <p className="notice">Sign in to submit. Your details stay on this page until you do.</p> : null}
+      <p className="kicker">{t.applyKicker}</p>
+      <h2>{t.applyTitle}</h2>
+      <p className="lede">{t.applyLede}</p>
+      <p className="next-note">{t.applyNote}</p>
+      {!authPending && !user ? <p className="notice">{t.signInToKeep}</p> : null}
       {notice ? <p className="err">{notice}</p> : null}
       <section className="step">
-        <h3 className="step-title"><span className="step-no">01</span> Driver</h3>
+        <h3 className="step-title"><span className="step-no">01</span> {t.driver}</h3>
         <div className="form-grid two">
           <label className="field">
-            <span>Full name</span>
+            <span>{t.fullName}</span>
             <input value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" required />
             {fieldErrors.fullName ? <span className="err">{fieldErrors.fullName}</span> : null}
           </label>
           <label className="field">
-            <span>Phone number</span>
+            <span>{t.phone}</span>
             <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" required />
             {fieldErrors.phone ? <span className="err">{fieldErrors.phone}</span> : null}
           </label>
           <label className="field span-2">
-            <span>Address</span>
+            <span>{t.address}</span>
             <textarea value={address} onChange={(event) => setAddress(event.target.value)} required />
             {fieldErrors.address ? <span className="err">{fieldErrors.address}</span> : null}
           </label>
         </div>
       </section>
       <section className="step">
-        <h3 className="step-title"><span className="step-no">02</span> Vehicle and dates</h3>
+        <h3 className="step-title"><span className="step-no">02</span> {t.vehicleDates}</h3>
         <div className="form-grid two">
           <label className="field">
-            <span>Vehicle plate</span>
+            <span>{t.plate}</span>
             <input value={vehiclePlate} onChange={(event) => setVehiclePlate(event.target.value)} autoCapitalize="characters" required />
             {fieldErrors.vehiclePlate ? <span className="err">{fieldErrors.vehiclePlate}</span> : null}
           </label>
           <label className="field">
-            <span>Vehicle model</span>
+            <span>{t.model}</span>
             <input value={vehicleModel} onChange={(event) => setVehicleModel(event.target.value)} required />
             {fieldErrors.vehicleModel ? <span className="err">{fieldErrors.vehicleModel}</span> : null}
           </label>
           <label className="field">
-            <span>Vehicle color</span>
+            <span>{t.color}</span>
             <input value={vehicleColor} onChange={(event) => setVehicleColor(event.target.value)} required />
             {fieldErrors.vehicleColor ? <span className="err">{fieldErrors.vehicleColor}</span> : null}
           </label>
           <label className="field">
-            <span>Start date</span>
+            <span>{t.startDate}</span>
             <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} required />
             {fieldErrors.startDate ? <span className="err">{fieldErrors.startDate}</span> : null}
           </label>
           <label className="field">
-            <span>End date</span>
+            <span>{t.endDate}</span>
             <input type="date" value={endDate} onChange={(event) => setEndDate(event.target.value)} required />
             {fieldErrors.endDate ? <span className="err">{fieldErrors.endDate}</span> : null}
           </label>
@@ -145,22 +147,22 @@ export function ApplyForm() {
         {(() => {
           const quote = rentalQuote(startDate, endDate);
           return quote ? (
-            <p className="hint">RM80 per 30 days, counting both dates. {quote.days} days comes to RM {quote.amount}. Staff can adjust this.</p>
+            <p className="hint">{t.quote(quote.days, quote.amount)}</p>
           ) : null;
         })()}
       </section>
       <section className="step">
-        <h3 className="step-title"><span className="step-no">03</span> Documents</h3>
+        <h3 className="step-title"><span className="step-no">03</span> {t.documents}</h3>
         <div className="form-grid two">
-          <FileField label="Driving licence" file={licence} onFile={setLicence} />
-          <FileField label="Vehicle insurance" file={insurance} onFile={setInsurance} />
-          <FileField label="Road tax" file={roadTax} onFile={setRoadTax} />
-          <FileField label="Identification card (IC)" file={ic} onFile={setIc} />
+          <FileField label={t.licence} file={licence} onFile={setLicence} />
+          <FileField label={t.insurance} file={insurance} onFile={setInsurance} />
+          <FileField label={t.roadTax} file={roadTax} onFile={setRoadTax} />
+          <FileField label={t.ic} file={ic} onFile={setIc} />
         </div>
       </section>
       <button type="submit" className="btn btn-signal" disabled={busy || authPending}>
         {busy ? <Spinner /> : null}
-        {busy ? "Submitting…" : user ? "Submit application" : "Sign in to submit"}
+        {busy ? t.submitting : user ? t.submit : t.signInToSubmit}
       </button>
     </form>
   );

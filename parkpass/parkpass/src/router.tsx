@@ -3,6 +3,7 @@ import { AppErrorComponent } from "@/lib/error-component";
 import { previewPathRewrite } from "@/lib/preview-path-prefix";
 import { Spinner } from "@/components/spinner";
 import { routeTree } from "./routeTree.gen";
+import { useI18n } from "@/lib/parkpass/i18n";
 
 export function getRouter() {
   return createRouter({
@@ -15,23 +16,25 @@ export function getRouter() {
 }
 
 function PendingScreen() {
+  const { t } = useI18n();
   return (
     <main className="state-screen">
       <Spinner size="lg" />
       <p className="kicker">ParkPass</p>
-      <h1>Loading the lot</h1>
+      <h1>{t.loadingLot}</h1>
     </main>
   );
 }
 
 function NotFoundScreen() {
+  const { t } = useI18n();
   return (
     <main className="state-screen">
-      <p className="kicker">Wrong turn</p>
-      <h1>That page is not on the map</h1>
-      <p>The bay or desk you asked for is not here.</p>
+      <p className="kicker">{t.wrongTurn}</p>
+      <h1>{t.notOnMap}</h1>
+      <p>{t.notOnMapBody}</p>
       <a className="btn btn-signal" href="/">
-        Back to the lot
+        {t.backLot}
       </a>
     </main>
   );

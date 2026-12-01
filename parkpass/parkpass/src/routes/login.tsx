@@ -5,6 +5,7 @@ import { stashNext } from "@/lib/parkpass/next-path";
 import { Spinner } from "@/components/spinner";
 import { pageMeta } from "@/lib/parkpass/schema";
 import { alertError, alertSuccess } from "@/lib/parkpass/alert";
+import { textOf, useI18n } from "@/lib/parkpass/i18n";
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { next?: string } => {
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const search = Route.useSearch();
+  const { t, lang } = useI18n();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -37,8 +39,8 @@ function LoginPage() {
     setError(null);
     if (search.next) stashNext(search.next);
     if (password.length < 8) {
-      setError("Use at least 8 characters for the password.");
-      void alertError("Password too short", "Use at least 8 characters.");
+      setError(t.passwordShort);
+      void alertError(t.passwordShortTitle, t.passwordShort);
       return;
     }
     setBusy(true);
@@ -57,48 +59,48 @@ function LoginPage() {
               callbackURL: "/continue",
             });
       if (result.error) {
-        const text = result.error.message ?? "Could not sign in";
-        setError(text);
-        void alertError(mode === "up" ? "Could not create the account" : "Could not sign in", text);
+        const text = result.error.message ?? t.signInFail;
+        setError(textOf(lang, text));
+        void alertError(mode === "up" ? t.createFail : t.signInFail, textOf(lang, text));
         setBusy(false);
         return;
       }
-      await alertSuccess(mode === "up" ? "Account created" : "Signed in");
+      await alertSuccess(mode === "up" ? t.accountCreated : t.signedIn);
       window.location.href = "/continue";
     } catch (err) {
-      const text = err instanceof Error ? err.message : "Could not sign in";
-      setError(text);
-      void alertError("Could not sign in", text);
+      const text = err instanceof Error ? err.message : t.signInFail;
+      setError(textOf(lang, text));
+      void alertError(t.signInFail, textOf(lang, text));
       setBusy(false);
     }
   }
 
   return (
     <section className="ticket stack">
-      <p className="kicker">Gatehouse</p>
-      <h1>Sign in</h1>
-      <p className="lede">Email and password. The first person to create an account becomes the admin.</p>
+      <p className="kicker">{t.loginKicker}</p>
+      <h1>{t.loginTitle}</h1>
+      <p className="lede">{t.loginLede}</p>
       <div className="tabs" role="tablist" aria-label="Email sign-in">
         <button type="button" role="tab" aria-selected={mode === "in"} className={mode === "in" ? "is-on" : ""} onClick={() => setMode("in")}>
-          Sign in
+          {t.signIn}
         </button>
         <button type="button" role="tab" aria-selected={mode === "up"} className={mode === "up" ? "is-on" : ""} onClick={() => setMode("up")}>
-          Create account
+          {t.createAccount}
         </button>
       </div>
       <form className="stack" onSubmit={onEmail}>
         {mode === "up" ? (
           <label className="field">
-            <span>Full name</span>
+            <span>{t.fullName}</span>
             <input value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" required />
           </label>
         ) : null}
         <label className="field">
-          <span>Email</span>
+          <span>{t.email}</span>
           <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" required />
         </label>
         <label className="field">
-          <span>Password</span>
+          <span>{t.password}</span>
           <input
             type="password"
             value={password}
@@ -111,7 +113,7 @@ function LoginPage() {
         {error ? <p className="err">{error}</p> : null}
         <button type="submit" className="btn btn-ghost" disabled={busy}>
           {busy ? <Spinner /> : null}
-          {busy ? "Working…" : mode === "up" ? "Create account" : "Sign in with email"}
+          {busy ? t.working : mode === "up" ? t.createAccount : t.signInEmail}
         </button>
       </form>
     </section>

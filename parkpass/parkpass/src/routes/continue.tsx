@@ -4,6 +4,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { consumeNext } from "@/lib/parkpass/next-path";
 import { Spinner } from "@/components/spinner";
 import { pageMeta } from "@/lib/parkpass/schema";
+import { useI18n } from "@/lib/parkpass/i18n";
 
 export const Route = createFileRoute("/continue")({
   head: () =>
@@ -16,6 +17,7 @@ export const Route = createFileRoute("/continue")({
 
 function ContinuePage() {
   const { user, isPending } = useCurrentUserState();
+  const { t } = useI18n();
   const [gaveUp, setGaveUp] = useState(false);
 
   useEffect(() => {
@@ -31,10 +33,10 @@ function ContinuePage() {
   if (gaveUp) {
     return (
       <section className="empty">
-        <h2>Sign-in did not finish</h2>
-        <p>The gate did not receive a session. Try again from the sign-in page.</p>
+        <h2>{t.continueFailTitle}</h2>
+        <p>{t.continueFail}</p>
         <Link to="/login" className="btn btn-signal">
-          Back to sign in
+          {t.backSignIn}
         </Link>
       </section>
     );
@@ -43,9 +45,8 @@ function ContinuePage() {
   return (
     <section className="state-screen" role="status">
       <Spinner size="lg" />
-      <p className="kicker">Gatehouse</p>
-      <h1>Checking your pass</h1>
-      <p className="muted">Sending you back to where you started.</p>
+      <p className="kicker">ParkPass</p>
+      <h1>{t.checking}</h1>
     </section>
   );
 }

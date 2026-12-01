@@ -23,7 +23,8 @@ import {
   type StaffZone,
 } from "@/lib/parkpass/api";
 import { apiUrl, deliverFile, downloadName, fetchPrivateFile, openPrivateFile, uploadPrivateFile } from "@/lib/parkpass/files";
-import { endingThisMonth, formatDate, formatRm, paymentLabel, rentalQuote, roleLabel, statusLabel } from "@/lib/parkpass/format";
+import { endingThisMonth, rentalQuote } from "@/lib/parkpass/format";
+import { payText, roleText, statusText, textOf, uiDate, uiRm, useI18n } from "@/lib/parkpass/i18n";
 import { pageMeta, zoneSchema, type Role, type SlotStatus } from "@/lib/parkpass/schema";
 import { alertConfirm, alertError, alertSuccess } from "@/lib/parkpass/alert";
 
@@ -55,6 +56,7 @@ function AdminPage() {
 
 function AdminDesk() {
   const { role } = useMe();
+  const { t } = useI18n();
   const search = Route.useSearch();
   const isAdmin = role === "admin";
   const tab = (search.tab === "users" || search.tab === "letters") && !isAdmin ? "applications" : (search.tab ?? "applications");
@@ -62,15 +64,15 @@ function AdminDesk() {
   return (
     <section className="stack">
       <header>
-        <p className="kicker">{isAdmin ? "Admin" : "Viewer"}</p>
-        <h1>Staff desk</h1>
-        {!isAdmin ? <p className="muted">You can read applications, documents, and letters. Nothing here can be changed.</p> : null}
+        <p className="kicker">{isAdmin ? t.admin : t.viewer}</p>
+        <h1>{t.staffDesk}</h1>
+        {!isAdmin ? <p className="muted">{t.viewerNote}</p> : null}
       </header>
       <nav className="tabs" aria-label="Staff sections">
-        <TabLink tab="applications" current={tab}>Applications</TabLink>
-        {isAdmin ? <TabLink tab="letters" current={tab}>Approval letter generation</TabLink> : null}
-        <TabLink tab="zones" current={tab}>Zones & slots</TabLink>
-        {isAdmin ? <TabLink tab="users" current={tab}>Users & roles</TabLink> : null}
+        <TabLink tab="applications" current={tab}>{t.tabApplications}</TabLink>
+        {isAdmin ? <TabLink tab="letters" current={tab}>{t.tabLetters}</TabLink> : null}
+        <TabLink tab="zones" current={tab}>{t.tabZones}</TabLink>
+        {isAdmin ? <TabLink tab="users" current={tab}>{t.tabUsers}</TabLink> : null}
       </nav>
       {tab === "zones" ? <ZonesPanel isAdmin={isAdmin} /> : null}
       {tab === "applications" ? <ApplicationsPanel isAdmin={isAdmin} /> : null}
@@ -89,6 +91,7 @@ function TabLink({ tab, current, children }: { tab: Tab; current: Tab; children:
 }
 
 function ZonesPanel({ isAdmin }: { isAdmin: boolean }) {
+  const { t } = useI18n();
   const [zones, setZones] = useState<StaffZone[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -103,7 +106,7 @@ function ZonesPanel({ isAdmin }: { isAdmin: boolean }) {
         }
       })
       .catch(() => {
-        if (!cancel) setError("Couldn't load buildings.");
+        if (!cancel) setError("load");
       });
     return () => {
       cancel = true;
@@ -113,12 +116,12 @@ function ZonesPanel({ isAdmin }: { isAdmin: boolean }) {
   if (error) {
     return (
       <section className="empty">
-        <h2>Couldn't load buildings</h2>
-        <button type="button" className="btn btn-signal" onClick={() => setTick((value) => value + 1)}>Try again</button>
+        <h2>{t.buildingsFail}</h2>
+        <button type="button" className="btn btn-signal" onClick={() => setTick((value) => value + 1)}>{t.tryAgain}</button>
       </section>
     );
   }
-  if (!zones) return <LoadingBlock label="Loading buildings…" />;
+  if (!zones) return <LoadingBlock label={t.loadingBuildings} />;
 
   return (
     <div className="stack">
@@ -131,6 +134,7 @@ function ZonesPanel({ isAdmin }: { isAdmin: boolean }) {
 }
 
 function NewZone({ onSaved }: { onSaved: () => void }) {
+  const { t, lang } = useI18n();
   const [dormName, setDormName] = useState("Dahlia");
   const [buildingNumber, setBuildingNumber] = useState("4");
   const [name, setName] = useState("");
@@ -146,36 +150,37 @@ function NewZone({ onSaved }: { onSaved: () => void }) {
       slotCount: Number(slotCount),
     });
     if (!parsed.success) {
-      void alertError("Check the building", parsed.error.issues[0]?.message ?? "Check the building");
+      void alertError(t.checkBuilding, textOf(lang, parsed.error.issues[0]?.message ?? t.checkBuilding));
       return;
     }
     setBusy(true);
     const result = await saveZone({ data: parsed.data });
     setBusy(false);
     if (!result.ok) {
-      void alertError("Building not saved", result.message);
+      void alertError(t.buildingNotSaved, textOf(lang, result.message));
       return;
     }
     setName("");
-    void alertSuccess("Building added", result.keptExtra ? "Slots with applications were kept." : undefined);
+    void alertSuccess(t.buildingAdded, result.keptExtra ? t.slotsKept : undefined);
     onSaved();
   }
 
   return (
     <form className="zone-card stack" onSubmit={onSubmit}>
-      <h3>Add a building</h3>
+      <h3>{t.addBuilding}</h3>
       <div className="form-grid two">
-        <label className="field"><span>Dorm</span><input value={dormName} onChange={(event) => setDormName(event.target.value)} required /></label>
-        <label className="field"><span>Building number</span><input inputMode="numeric" value={buildingNumber} onChange={(event) => setBuildingNumber(event.target.value)} required /></label>
-        <label className="field"><span>Name</span><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Dahlia 4" required /></label>
-        <label className="field"><span>Slots</span><input inputMode="numeric" value={slotCount} onChange={(event) => setSlotCount(event.target.value)} required /></label>
+        <label className="field"><span>{t.dorm}</span><input value={dormName} onChange={(event) => setDormName(event.target.value)} required /></label>
+        <label className="field"><span>{t.buildingNo}</span><input inputMode="numeric" value={buildingNumber} onChange={(event) => setBuildingNumber(event.target.value)} required /></label>
+        <label className="field"><span>{t.name}</span><input value={name} onChange={(event) => setName(event.target.value)} placeholder="Dahlia 4" required /></label>
+        <label className="field"><span>{t.slots}</span><input inputMode="numeric" value={slotCount} onChange={(event) => setSlotCount(event.target.value)} required /></label>
       </div>
-      <button type="submit" className="btn btn-signal" disabled={busy}>{busy ? <Spinner /> : null}{busy ? "Saving…" : "Create building"}</button>
+      <button type="submit" className="btn btn-signal" disabled={busy}>{busy ? <Spinner /> : null}{busy ? t.saving : t.createBuilding}</button>
     </form>
   );
 }
 
 function ZoneEditor({ zone, isAdmin, onChange }: { zone: StaffZone; isAdmin: boolean; onChange: () => void }) {
+  const { t, lang } = useI18n();
   const [dormName, setDormName] = useState(zone.dormName);
   const [buildingNumber, setBuildingNumber] = useState(String(zone.buildingNumber));
   const [name, setName] = useState(zone.name);
@@ -192,36 +197,34 @@ function ZoneEditor({ zone, isAdmin, onChange }: { zone: StaffZone; isAdmin: boo
       slotCount: Number(slotCount),
     });
     if (!parsed.success) {
-      void alertError("Check the building", parsed.error.issues[0]?.message ?? "Check the building");
+      void alertError(t.checkBuilding, textOf(lang, parsed.error.issues[0]?.message ?? t.checkBuilding));
       return;
     }
     setBusy(true);
     const result = await saveZone({ data: parsed.data });
     setBusy(false);
     if (!result.ok) {
-      void alertError("Building not saved", result.message);
+      void alertError(t.buildingNotSaved, textOf(lang, result.message));
       return;
     }
     void alertSuccess(
-      "Building saved",
-      result.keptExtra
-        ? "Existing bays were kept, including ones that still have applications."
-        : "Existing bays were kept.",
+      t.buildingSaved,
+      result.keptExtra ? t.baysKeptApps : t.baysKept,
     );
     onChange();
   }
 
   async function onDelete() {
-    const confirmed = await alertConfirm("Delete this building?", "Its bays go with it. This cannot be undone.", "Delete building");
+    const confirmed = await alertConfirm(t.deleteBuildingTitle, t.deleteBuildingBody, t.deleteBuilding);
     if (!confirmed) return;
     setBusy(true);
     const result = await removeZone({ data: zone.id });
     setBusy(false);
     if (!result.ok) {
-      void alertError("Building not deleted", result.message);
+      void alertError(t.buildingNotDeleted, textOf(lang, result.message));
       return;
     }
-    void alertSuccess("Building deleted");
+    void alertSuccess(t.buildingDeleted);
     onChange();
   }
 
@@ -229,17 +232,17 @@ function ZoneEditor({ zone, isAdmin, onChange }: { zone: StaffZone; isAdmin: boo
     <form className="zone-card stack" onSubmit={onSave}>
       <div className="spread">
         <h3>{zone.name}</h3>
-        <span className="muted">{zone.slots.length} slots</span>
+        <span className="muted">{t.nSlots(zone.slots.length)}</span>
       </div>
       {isAdmin ? (
         <div className="form-grid two">
-          <label className="field"><span>Dorm</span><input value={dormName} onChange={(event) => setDormName(event.target.value)} /></label>
-          <label className="field"><span>Building number</span><input value={buildingNumber} onChange={(event) => setBuildingNumber(event.target.value)} /></label>
-          <label className="field"><span>Name</span><input value={name} onChange={(event) => setName(event.target.value)} /></label>
-          <label className="field"><span>Slot count</span><input value={slotCount} onChange={(event) => setSlotCount(event.target.value)} /></label>
+          <label className="field"><span>{t.dorm}</span><input value={dormName} onChange={(event) => setDormName(event.target.value)} /></label>
+          <label className="field"><span>{t.buildingNo}</span><input value={buildingNumber} onChange={(event) => setBuildingNumber(event.target.value)} /></label>
+          <label className="field"><span>{t.name}</span><input value={name} onChange={(event) => setName(event.target.value)} /></label>
+          <label className="field"><span>{t.slotCount}</span><input value={slotCount} onChange={(event) => setSlotCount(event.target.value)} /></label>
         </div>
       ) : (
-        <p className="muted">{zone.dormName} · building {zone.buildingNumber}</p>
+        <p className="muted">{t.buildingLine(zone.dormName, zone.buildingNumber)}</p>
       )}
       <div className="slot-admin">
         {zone.slots.map((slot) => (
@@ -248,8 +251,8 @@ function ZoneEditor({ zone, isAdmin, onChange }: { zone: StaffZone; isAdmin: boo
       </div>
       {isAdmin ? (
         <div className="row">
-          <button type="submit" className="btn btn-signal" disabled={busy}>{busy ? <Spinner /> : null}{busy ? "Saving…" : "Save building"}</button>
-          <button type="button" className="btn btn-cone" disabled={busy} onClick={() => void onDelete()}>{busy ? <Spinner /> : null}Delete building</button>
+          <button type="submit" className="btn btn-signal" disabled={busy}>{busy ? <Spinner /> : null}{busy ? t.saving : t.saveBuilding}</button>
+          <button type="button" className="btn btn-cone" disabled={busy} onClick={() => void onDelete()}>{busy ? <Spinner /> : null}{t.deleteBuilding}</button>
         </div>
       ) : null}
     </form>
@@ -257,6 +260,7 @@ function ZoneEditor({ zone, isAdmin, onChange }: { zone: StaffZone; isAdmin: boo
 }
 
 function SlotBay({ slot, isAdmin, onChange }: { slot: StaffSlot; isAdmin: boolean; onChange: () => void }) {
+  const { t, lang } = useI18n();
   const [busy, setBusy] = useState(false);
 
   async function onFile(file: File | null) {
@@ -264,22 +268,22 @@ function SlotBay({ slot, isAdmin, onChange }: { slot: StaffSlot; isAdmin: boolea
     setBusy(true);
     try {
       await uploadPrivateFile(file, "bay", slot.id);
-      void alertSuccess("Bay photo saved", slot.code);
+      void alertSuccess(t.photoSaved, slot.code);
       onChange();
     } catch (err) {
-      void alertError("Photo not saved", err instanceof Error ? err.message : "Upload failed");
+      void alertError(t.photoNotSaved, err instanceof Error ? textOf(lang, err.message) : t.uploadFailed);
     } finally {
       setBusy(false);
     }
   }
 
   async function onRemovePhoto() {
-    const confirmed = await alertConfirm(`Remove the photo for ${slot.code}?`, "The bay stays. Only the picture is removed.", "Remove photo");
+    const confirmed = await alertConfirm(t.removePhotoTitle(slot.code), t.removePhotoBody, t.removePhoto);
     if (!confirmed) return;
     const result = await removeBayPhoto({ data: slot.id });
-    if (!result.ok) void alertError("Photo not removed", result.message);
+    if (!result.ok) void alertError(t.photoNotRemoved, textOf(lang, result.message));
     else {
-      void alertSuccess("Photo removed");
+      void alertSuccess(t.photoRemoved);
       onChange();
     }
   }
@@ -287,27 +291,27 @@ function SlotBay({ slot, isAdmin, onChange }: { slot: StaffSlot; isAdmin: boolea
   return (
     <article>
       <strong>{slot.code}</strong>
-      {slot.hasPhoto ? <BayPhoto slotId={slot.id} code={slot.code} /> : <p className="muted">No photo</p>}
-      {slot.held ? <span className="badge">Permit linked</span> : null}
+      {slot.hasPhoto ? <BayPhoto slotId={slot.id} code={slot.code} /> : <p className="muted">{t.noPhoto}</p>}
+      {slot.held ? <span className="badge">{t.permitLinked}</span> : null}
       {isAdmin ? (
         <>
           <select
-            aria-label={`Status for bay ${slot.code}`}
+            aria-label={t.bayStatus(slot.code)}
             value={slot.status}
             onChange={(event) => {
               const status = event.target.value as SlotStatus;
               void updateSlotStatus({ data: { slotId: slot.id, status } }).then((result) => {
-                if (!result.ok) void alertError("Bay not updated", result.message);
+                if (!result.ok) void alertError(t.notSaved, textOf(lang, result.message));
                 else onChange();
               });
             }}
           >
-            <option value="available">Available</option>
-            <option value="occupied">Occupied</option>
-            <option value="closed">Closed</option>
+            <option value="available">{t.available}</option>
+            <option value="occupied">{t.occupied}</option>
+            <option value="closed">{t.closed}</option>
           </select>
           <label className="field">
-            <span>{slot.hasPhoto ? "Replace photo" : "Bay photo"}</span>
+            <span>{slot.hasPhoto ? t.replacePhoto : t.bayPhoto}</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -316,25 +320,25 @@ function SlotBay({ slot, isAdmin, onChange }: { slot: StaffSlot; isAdmin: boolea
             />
           </label>
           {slot.hasPhoto ? (
-            <button type="button" className="linkish" disabled={busy} onClick={() => void onRemovePhoto()}>Remove photo</button>
+            <button type="button" className="linkish" disabled={busy} onClick={() => void onRemovePhoto()}>{t.removePhoto}</button>
           ) : null}
           <button
             type="button"
             className="linkish"
             onClick={() => {
               void (async () => {
-                const confirmed = await alertConfirm(`Remove ${slot.code}?`, "Only remove a bay that is not needed.", "Remove bay");
+                const confirmed = await alertConfirm(t.removeBayTitle(slot.code), t.removeBayBody, t.removeBay);
                 if (!confirmed) return;
                 const result = await removeSlot({ data: slot.id });
-                if (!result.ok) void alertError("Bay not removed", result.message);
+                if (!result.ok) void alertError(t.bayNotRemoved, textOf(lang, result.message));
                 else {
-                  void alertSuccess("Bay removed");
+                  void alertSuccess(t.bayRemoved);
                   onChange();
                 }
               })();
             }}
           >
-            Remove
+            {t.remove}
           </button>
         </>
       ) : (
@@ -345,6 +349,7 @@ function SlotBay({ slot, isAdmin, onChange }: { slot: StaffSlot; isAdmin: boolea
 }
 
 function BayPhoto({ slotId, code }: { slotId: string; code: string }) {
+  const { t } = useI18n();
   const [url, setUrl] = useState<string | null>(null);
   useEffect(() => {
     let revoke = "";
@@ -366,15 +371,16 @@ function BayPhoto({ slotId, code }: { slotId: string; code: string }) {
       if (revoke) URL.revokeObjectURL(revoke);
     };
   }, [slotId]);
-  if (!url) return <p className="muted">Loading photo…</p>;
+  if (!url) return <p className="muted">{t.loadingPhoto}</p>;
   return (
     <button type="button" className="bay-photo-btn" onClick={() => void openPrivateFile(`bays/${slotId}`)}>
-      <img className="bay-photo" src={url} alt={`Photo of bay ${code}`} />
+      <img className="bay-photo" src={url} alt={t.photoAlt(code)} />
     </button>
   );
 }
 
 function LettersPanel() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<StaffApplication[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -389,7 +395,7 @@ function LettersPanel() {
         }
       })
       .catch(() => {
-        if (!cancel) setError("Couldn't load applications.");
+        if (!cancel) setError("load");
       });
     return () => {
       cancel = true;
@@ -399,25 +405,23 @@ function LettersPanel() {
   if (error) {
     return (
       <section className="empty">
-        <h2>Couldn't load applications</h2>
-        <button type="button" className="btn btn-signal" onClick={() => setTick((value) => value + 1)}>Try again</button>
+        <h2>{t.loadAppsFail}</h2>
+        <button type="button" className="btn btn-signal" onClick={() => setTick((value) => value + 1)}>{t.tryAgain}</button>
       </section>
     );
   }
-  if (!rows) return <LoadingBlock label="Loading applications…" />;
+  if (!rows) return <LoadingBlock label={t.loadingApps} />;
 
   return (
     <section className="stack">
       <header>
-        <h2>Approval letter generation</h2>
-        <p className="muted">
-          Download one PDF to print. It starts with the offer letter filled from the application, then the licence, insurance, road tax, identification card, and receipt when those files were uploaded.
-        </p>
+        <h2>{t.lettersTitle}</h2>
+        <p className="muted">{t.lettersLede}</p>
       </header>
       {rows.length === 0 ? (
         <section className="empty">
-          <h2>No applications yet</h2>
-          <p>When students apply, you can generate the letter from here.</p>
+          <h2>{t.noneYet}</h2>
+          <p>{t.lettersEmpty}</p>
         </section>
       ) : (
         rows.map((row) => <LetterRow key={row.id} row={row} />)
@@ -427,6 +431,7 @@ function LettersPanel() {
 }
 
 function LetterRow({ row }: { row: StaffApplication }) {
+  const { t } = useI18n();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -441,14 +446,14 @@ function LetterRow({ row }: { row: StaffApplication }) {
       });
       if (!response.ok) {
         const payload = (await response.json().catch(() => null)) as { error?: string } | null;
-        throw new Error(payload?.error || "Could not build the approval letter");
+        throw new Error(payload?.error || t.letterBuildFail);
       }
       const blob = await response.blob();
       deliverFile(blob, `surat-tawaran-${row.vehiclePlate.replace(/[^a-zA-Z0-9]+/g, "-") || "parkir"}.pdf`, "application/pdf");
     } catch (err) {
-      const text = err instanceof Error ? err.message : "Could not build the approval letter";
+      const text = err instanceof Error ? err.message : t.letterBuildFail;
       setMessage(text);
-      void alertError("Could not build the approval letter", text);
+      void alertError(t.letterBuildFail, text);
     } finally {
       setBusy(false);
     }
@@ -458,18 +463,18 @@ function LetterRow({ row }: { row: StaffApplication }) {
     <article className="app-card stack">
       <div className="spread">
         <div>
-          <p className="kicker">{row.slotCode ? `${row.zoneName} · ${row.slotCode}` : "Bay not assigned yet"}</p>
+          <p className="kicker">{row.slotCode ? `${row.zoneName} · ${row.slotCode}` : t.bayNone}</p>
           <h3>{row.fullName}</h3>
         </div>
-        <span className={row.status === "rejected" ? "stamp stamp-cone" : "stamp"}>{statusLabel(row.status)}</span>
+        <span className={row.status === "rejected" ? "stamp stamp-cone" : "stamp"}>{statusText(row.status, t)}</span>
       </div>
       <p className="meta-line">
-        {row.vehiclePlate} · {formatDate(row.startDate)} to {formatDate(row.endDate)} · {formatRm(row.paymentAmount)}
+        {row.vehiclePlate} · {uiDate(row.startDate, t)} {t.to} {uiDate(row.endDate, t)} · {uiRm(row.paymentAmount, t)}
       </p>
       <div>
         <button type="button" className="btn btn-signal" disabled={busy} onClick={() => void download()}>
           {busy ? <Spinner /> : null}
-          {busy ? "Preparing…" : "Download PDF"}
+          {busy ? t.preparing : t.downloadPdf}
         </button>
       </div>
       {message ? <p className="err">{message}</p> : null}
@@ -478,6 +483,7 @@ function LetterRow({ row }: { row: StaffApplication }) {
 }
 
 function ApplicationsPanel({ isAdmin }: { isAdmin: boolean }) {
+  const { t } = useI18n();
   const [rows, setRows] = useState<StaffApplication[] | null>(null);
   const [slots, setSlots] = useState<AssignableSlot[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -496,7 +502,7 @@ function ApplicationsPanel({ isAdmin }: { isAdmin: boolean }) {
         }
       })
       .catch(() => {
-        if (!cancel) setError("Couldn't load applications.");
+        if (!cancel) setError("load");
       });
     return () => {
       cancel = true;
@@ -506,12 +512,12 @@ function ApplicationsPanel({ isAdmin }: { isAdmin: boolean }) {
   if (error) {
     return (
       <section className="empty">
-        <h2>Couldn't load applications</h2>
-        <button type="button" className="btn btn-signal" onClick={() => setTick((value) => value + 1)}>Try again</button>
+        <h2>{t.loadAppsFail}</h2>
+        <button type="button" className="btn btn-signal" onClick={() => setTick((value) => value + 1)}>{t.tryAgain}</button>
       </section>
     );
   }
-  if (!rows) return <LoadingBlock label="Loading applications…" />;
+  if (!rows) return <LoadingBlock label={t.loadingApps} />;
 
   const q = query.trim().toLowerCase();
   const visible = rows.filter((row) => {
@@ -527,19 +533,21 @@ function ApplicationsPanel({ isAdmin }: { isAdmin: boolean }) {
     <div className="stack">
       <div className="row">
         <label className="field grow">
-          <span>Search name, plate, or bay</span>
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, plate, PL 14T" />
+          <span>{t.searchApps}</span>
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.searchAppsPh} />
         </label>
       </div>
       <div className="tabs" role="tablist" aria-label="Filter applications">
-        {([
-          ["all", "All"],
-          ["pending", "Pending"],
-          ["accepted", "Accepted"],
-          ["ending", endingCount ? `Ending this month (${endingCount})` : "Ending this month"],
-          ["ended", "Ended"],
-          ["rejected", "Rejected"],
-        ] as const).map(([id, label]) => (
+        {(
+          [
+            ["all", t.all],
+            ["pending", t.pending],
+            ["accepted", t.accepted],
+            ["ending", t.endingMonth(endingCount)],
+            ["ended", t.ended],
+            ["rejected", t.rejected],
+          ] as ["all" | "pending" | "accepted" | "rejected" | "ended" | "ending", string][]
+        ).map(([id, label]) => (
           <button key={id} type="button" className={filter === id ? "is-on" : ""} onClick={() => setFilter(id)}>
             {label}
           </button>
@@ -547,13 +555,13 @@ function ApplicationsPanel({ isAdmin }: { isAdmin: boolean }) {
       </div>
       {rows.length === 0 ? (
         <section className="empty">
-          <h2>No applications yet</h2>
-          <p>When students apply, their permits show up here.</p>
+          <h2>{t.noneYet}</h2>
+          <p>{t.studentsEmpty}</p>
         </section>
       ) : visible.length === 0 ? (
         <section className="empty">
-          <h2>No matches</h2>
-          <p>Try another name, plate, bay, or filter.</p>
+          <h2>{t.filterEmpty}</h2>
+          <p>{t.filterEmptyBody}</p>
         </section>
       ) : (
         visible.map((row) => (
@@ -575,6 +583,7 @@ function ReviewCard({
   isAdmin: boolean;
   onChange: () => void;
 }) {
+  const { t, lang } = useI18n();
   const quote = rentalQuote(row.startDate, row.endDate);
   const [amount, setAmount] = useState(row.paymentAmount ?? quote?.amount ?? "");
   const [slotId, setSlotId] = useState(row.slotId ?? "");
@@ -590,11 +599,11 @@ function ReviewCard({
 
   async function act(action: "accept" | "reject" | "mark_paid" | "set_amount" | "attach_letter" | "assign_slot", letterPath?: string) {
     if (action === "reject") {
-      const confirmed = await alertConfirm("Reject this application?", "The applicant will see it as rejected.", "Reject");
+      const confirmed = await alertConfirm(t.rejectTitle, t.rejectBody, t.reject);
       if (!confirmed) return;
     }
     if (action === "mark_paid") {
-      const confirmed = await alertConfirm("Mark this payment as paid?", "Do this only after the receipt is correct.", "Mark paid");
+      const confirmed = await alertConfirm(t.paidTitle, t.paidBody, t.markPaid);
       if (!confirmed) return;
     }
     setBusy(true);
@@ -609,22 +618,22 @@ function ReviewCard({
     });
     setBusy(false);
     if (!result.ok) {
-      void alertError("Not saved", result.message);
+      void alertError(t.notSaved, textOf(lang, result.message));
       return;
     }
     const done: Record<typeof action, string> = {
-      accept: "Application accepted",
-      reject: "Application rejected",
-      mark_paid: "Payment marked as paid",
-      set_amount: "Amount saved",
-      attach_letter: "Approval letter uploaded",
-      assign_slot: "Parking bay assigned",
+      accept: t.acceptedDone,
+      reject: t.rejectedDone,
+      mark_paid: t.paidDone,
+      set_amount: t.amountDone,
+      attach_letter: t.letterDone,
+      assign_slot: t.bayDone,
     };
     const mailed = action === "accept" || action === "reject" || action === "mark_paid" || action === "attach_letter";
     if (result.mailWarning) {
-      void alertError("Saved, but the email was not sent", result.mailWarning);
+      void alertError(t.mailFail, result.mailWarning);
     } else {
-      void alertSuccess(done[action], mailed ? "The applicant was emailed." : undefined);
+      void alertSuccess(done[action], mailed ? t.emailed : undefined);
     }
     onChange();
   }
@@ -638,7 +647,7 @@ function ReviewCard({
       await act("attach_letter", letterPath);
     } catch (err) {
       setBusy(false);
-      void alertError("Upload failed", err instanceof Error ? err.message : "Upload failed");
+      void alertError(t.uploadFailed, err instanceof Error ? textOf(lang, err.message) : t.uploadFailed);
     }
   }
 
@@ -646,65 +655,65 @@ function ReviewCard({
     <article className="app-card stack">
       <div className="spread">
         <div>
-          <p className="kicker">{row.slotCode ? `${row.zoneName} · ${row.slotCode}` : "Bay not assigned yet"}</p>
+          <p className="kicker">{row.slotCode ? `${row.zoneName} · ${row.slotCode}` : t.bayNone}</p>
           <h3>{row.fullName}</h3>
         </div>
-        <span className={row.status === "rejected" || row.status === "ended" ? "stamp stamp-cone" : "stamp"}>{statusLabel(row.status)}</span>
+        <span className={row.status === "rejected" || row.status === "ended" ? "stamp stamp-cone" : "stamp"}>{statusText(row.status, t)}</span>
       </div>
-      {endingThisMonth(row.endDate, row.status) ? <p className="notice">Ending this month</p> : null}
+      {endingThisMonth(row.endDate, row.status) ? <p className="notice">{t.endingNotice}</p> : null}
       <dl className="facts">
-        <div><dt>Email</dt><dd>{row.applicantEmail}</dd></div>
-        <div><dt>Phone</dt><dd>{row.phone}</dd></div>
-        <div className="span-2"><dt>Address</dt><dd>{row.address}</dd></div>
-        <div><dt>Plate</dt><dd>{row.vehiclePlate}</dd></div>
-        <div><dt>Model</dt><dd>{row.vehicleModel}</dd></div>
-        <div><dt>Color</dt><dd>{row.vehicleColor}</dd></div>
-        <div><dt>Starts</dt><dd>{formatDate(row.startDate)}</dd></div>
-        <div><dt>Ends</dt><dd>{formatDate(row.endDate)}</dd></div>
-        <div><dt>Payment</dt><dd>{formatRm(row.paymentAmount)} · <span className={`pay-status pay-${row.paymentStatus}`}>{paymentLabel(row.paymentStatus)}</span></dd></div>
+        <div><dt>{t.email}</dt><dd>{row.applicantEmail}</dd></div>
+        <div><dt>{t.phone}</dt><dd>{row.phone}</dd></div>
+        <div className="span-2"><dt>{t.address}</dt><dd>{row.address}</dd></div>
+        <div><dt>{t.plate}</dt><dd>{row.vehiclePlate}</dd></div>
+        <div><dt>{t.model}</dt><dd>{row.vehicleModel}</dd></div>
+        <div><dt>{t.color}</dt><dd>{row.vehicleColor}</dd></div>
+        <div><dt>{t.startDate}</dt><dd>{uiDate(row.startDate, t)}</dd></div>
+        <div><dt>{t.endDate}</dt><dd>{uiDate(row.endDate, t)}</dd></div>
+        <div><dt>{t.payment}</dt><dd>{uiRm(row.paymentAmount, t)} · <span className={`pay-status pay-${row.paymentStatus}`}>{payText(row.paymentStatus, t)}</span></dd></div>
       </dl>
       <div className="stack">
         {row.licencePath ? (
-          <StoredFile path={row.licencePath} label="licence" filename={downloadName(row.licencePath, "driving-licence")} />
+          <StoredFile path={row.licencePath} label={t.licence} filename={downloadName(row.licencePath, "driving-licence")} />
         ) : null}
         {row.insurancePath ? (
-          <StoredFile path={row.insurancePath} label="insurance" filename={downloadName(row.insurancePath, "vehicle-insurance")} />
+          <StoredFile path={row.insurancePath} label={t.insurance} filename={downloadName(row.insurancePath, "vehicle-insurance")} />
         ) : null}
         {row.roadTaxPath ? (
-          <StoredFile path={row.roadTaxPath} label="road tax" filename={downloadName(row.roadTaxPath, "road-tax")} />
+          <StoredFile path={row.roadTaxPath} label={t.roadTax} filename={downloadName(row.roadTaxPath, "road-tax")} />
         ) : null}
         {row.icPath ? (
-          <StoredFile path={row.icPath} label="identification card" filename={downloadName(row.icPath, "identification-card")} />
+          <StoredFile path={row.icPath} label={t.ic} filename={downloadName(row.icPath, "identification-card")} />
         ) : null}
-        {row.receiptPath ? <DocButton path={row.receiptPath} label="Receipt" /> : null}
-        {row.letterPath ? <DocButton path={row.letterPath} label="Approval letter" /> : null}
+        {row.receiptPath ? <DocButton path={row.receiptPath} label={t.receipt} /> : null}
+        {row.letterPath ? <DocButton path={row.letterPath} label={t.viewLetter} /> : null}
       </div>
       {isAdmin && row.status === "pending" ? (
         <div className="row">
           <label className="field">
-            <span>Parking bay</span>
+            <span>{t.bay}</span>
             <select value={slotId} onChange={(event) => setSlotId(event.target.value)} required>
-              <option value="">Choose a bay</option>
+              <option value="">{t.chooseBay}</option>
               {slots.map((slot) => (
                 <option key={slot.id} value={slot.id}>{slot.label}</option>
               ))}
             </select>
           </label>
           <label className="field">
-            <span>Amount (RM)</span>
+            <span>{t.amountRm}</span>
             <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" placeholder="80.00" />
-            {quote ? <small className="hint">RM80 per 30 days. Suggested for {quote.days} days: RM {quote.amount}. You can change it.</small> : null}
+            {quote ? <small className="hint">{t.suggested(quote.days, quote.amount)}</small> : null}
           </label>
-          <button type="button" className="btn btn-signal" disabled={busy} onClick={() => void act("accept")}>{busy ? <Spinner /> : null}Accept</button>
-          <button type="button" className="btn btn-cone" disabled={busy} onClick={() => void act("reject")}>{busy ? <Spinner /> : null}Reject</button>
+          <button type="button" className="btn btn-signal" disabled={busy} onClick={() => void act("accept")}>{busy ? <Spinner /> : null}{t.accept}</button>
+          <button type="button" className="btn btn-cone" disabled={busy} onClick={() => void act("reject")}>{busy ? <Spinner /> : null}{t.reject}</button>
         </div>
       ) : null}
       {isAdmin && row.status === "accepted" ? (
         <div className="row">
           <label className="field">
-            <span>Assign parking bay</span>
+            <span>{t.assignBay}</span>
             <select value={slotId} onChange={(event) => setSlotId(event.target.value)}>
-              <option value="">Choose a bay</option>
+              <option value="">{t.chooseBay}</option>
               {row.slotId && !slots.some((slot) => slot.id === row.slotId) ? (
                 <option value={row.slotId}>{row.zoneName} · {row.slotCode}</option>
               ) : null}
@@ -715,27 +724,27 @@ function ReviewCard({
           </label>
           <button type="button" className="btn btn-signal" disabled={busy || !slotId || slotId === row.slotId} onClick={() => void act("assign_slot")}>
             {busy ? <Spinner /> : null}
-            Assign bay
+            {t.assignBay}
           </button>
         </div>
       ) : null}
       {isAdmin && row.status === "accepted" && row.paymentStatus !== "paid" ? (
         <div className="row">
           <label className="field">
-            <span>Amount (RM)</span>
+            <span>{t.amountRm}</span>
             <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" />
-            {quote ? <small className="hint">Suggested for {quote.days} days: RM {quote.amount}</small> : null}
+            {quote ? <small className="hint">{t.suggestedShort(quote.days, quote.amount)}</small> : null}
           </label>
-          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void act("set_amount")}>{busy ? <Spinner /> : null}Set amount</button>
+          <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void act("set_amount")}>{busy ? <Spinner /> : null}{t.setAmount}</button>
           <button type="button" className="btn btn-signal" disabled={busy || !row.receiptPath} onClick={() => void act("mark_paid")}>
             {busy ? <Spinner /> : null}
-            Mark paid
+            {t.markPaid}
           </button>
         </div>
       ) : null}
       {isAdmin && row.paymentStatus === "paid" ? (
         <label className="field">
-          <span>Approval letter PDF</span>
+          <span>{t.letterPdf}</span>
           <input
             type="file"
             accept="application/pdf"
@@ -751,6 +760,7 @@ function ReviewCard({
 
 function UsersPanel() {
   const { reload, user } = useMe();
+  const { t, lang } = useI18n();
   const [users, setUsers] = useState<StaffUser[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
@@ -767,7 +777,7 @@ function UsersPanel() {
       .catch((err: unknown) => {
         if (cancel) return;
         const text = err instanceof Error ? err.message : "";
-        setError(text === "Forbidden" ? "Only an admin can assign roles." : "Couldn't load users.");
+        setError(text === "Forbidden" ? t.usersForbidden : t.usersFail);
       });
     return () => {
       cancel = true;
@@ -775,18 +785,18 @@ function UsersPanel() {
   }, [tick]);
 
   async function onRole(userId: string, role: Role, name: string) {
-    const confirmed = await alertConfirm(`Change ${name} to ${roleLabel(role)}?`, "Only an admin can assign roles.", "Save role");
+    const confirmed = await alertConfirm(t.roleTitle(name, roleText(role, t)), t.roleBody, t.saveRole);
     if (!confirmed) {
       setTick((value) => value + 1);
       return;
     }
     const result = await assignRole({ data: { userId, role } });
     if (!result.ok) {
-      void alertError("Role not saved", result.message);
+      void alertError(t.roleNotSaved, textOf(lang, result.message));
       setTick((value) => value + 1);
       return;
     }
-    void alertSuccess("Role saved", `${name} is now ${roleLabel(role)}.`);
+    void alertSuccess(t.roleSaved, t.roleNow(name, roleText(role, t)));
     if (userId === user?.id) reload();
     setTick((value) => value + 1);
   }
@@ -794,35 +804,35 @@ function UsersPanel() {
   if (error) {
     return (
       <section className="empty">
-        <h2>Users & roles</h2>
+        <h2>{t.usersTitle}</h2>
         <p>{error}</p>
       </section>
     );
   }
-  if (!users) return <LoadingBlock label="Loading users…" />;
+  if (!users) return <LoadingBlock label={t.loadingUsers} />;
 
   return (
     <section className="panel">
-      <h2>Users & roles</h2>
-      <p className="muted">Roles live in the protected user_roles table. The college always keeps at least one admin.</p>
+      <h2>{t.usersTitle}</h2>
+      <p className="muted">{t.usersLede}</p>
       <div className="user-list">
         {users.map((person) => (
           <div className="user-row" key={person.id}>
             <div>
               <strong>{person.name}</strong>
-              {person.id === user?.id ? <span className="badge">You</span> : null}
+              {person.id === user?.id ? <span className="badge">{t.you}</span> : null}
               <p className="meta-line">{person.email}</p>
             </div>
-            <span className="muted">{person.role ? roleLabel(person.role) : "No role yet"}</span>
+            <span className="muted">{person.role ? roleText(person.role, t) : t.noRole}</span>
             <label className="field">
-              <span>Assign</span>
+              <span>{t.assign}</span>
               <select
                 value={person.role ?? "applicant"}
                 onChange={(event) => void onRole(person.id, event.target.value as Role, person.name)}
               >
-                <option value="applicant">Applicant</option>
-                <option value="viewer">Viewer</option>
-                <option value="admin">Admin</option>
+                <option value="applicant">{t.applicant}</option>
+                <option value="viewer">{t.viewer}</option>
+                <option value="admin">{t.admin}</option>
               </select>
             </label>
           </div>

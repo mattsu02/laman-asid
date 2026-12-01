@@ -6,6 +6,7 @@ import { bootstrapMe } from "@/lib/parkpass/api";
 import { stashNext } from "@/lib/parkpass/next-path";
 import { Spinner } from "@/components/spinner";
 import { applicantGuide, guideSeen } from "@/lib/parkpass/guide";
+import { useI18n } from "@/lib/parkpass/i18n";
 import type { Role } from "@/lib/parkpass/schema";
 
 type MeContextValue = {
@@ -49,8 +50,8 @@ export function MeProvider({ children }: { children: ReactNode }) {
         setRole(null);
         setSessionError(
           message === "Unauthorized" || message.includes("Unauthorized")
-            ? "Your session expired. Sign in again to continue."
-            : "We couldn't load your account. Refresh and try again.",
+            ? "expired"
+            : "load",
         );
       })
       .finally(() => {
@@ -86,6 +87,7 @@ export function useMe() {
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { role, authPending, mePending, user } = useMe();
+  const { t, lang, setLang } = useI18n();
   const staff = role === "admin" || role === "viewer";
 
   useEffect(() => {
@@ -93,8 +95,8 @@ export function Shell({ children }: { children: ReactNode }) {
     if (user && (mePending || !role)) return;
     if (staff) return;
     if (guideSeen()) return;
-    void applicantGuide();
-  }, [authPending, mePending, user, role, staff]);
+    void applicantGuide(t);
+  }, [authPending, mePending, user, role, staff, t]);
 
   return (
     <div className="shell">
@@ -103,44 +105,51 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="brand-mark" aria-hidden="true">P</span>
           <span>
             <span className="brand-word">PARKPASS</span>
-            <small>Campus bays</small>
+            <small>{t.brandSub}</small>
           </span>
         </Link>
         <nav className="nav" aria-label="Primary">
           <Link to="/" aria-current={pathname === "/" ? "page" : undefined}>
-            Apply
+            {t.navApply}
           </Link>
           <Link
             to="/applications"
             aria-current={pathname === "/applications" ? "page" : undefined}
           >
-            My applications
+            {t.navApps}
           </Link>
           {staff ? (
             <Link to="/admin" aria-current={pathname.startsWith("/admin") ? "page" : undefined}>
-              Staff desk
+              {t.navStaff}
             </Link>
           ) : null}
           {staff ? (
             <Link to="/gate" aria-current={pathname === "/gate" ? "page" : undefined}>
-              Gate list
+              {t.navGate}
             </Link>
           ) : (
-            <button type="button" className="nav-help" onClick={() => void applicantGuide()}>
-              How to apply
+            <button type="button" className="nav-help" onClick={() => void applicantGuide(t)}>
+              {t.navHelp}
             </button>
           )}
         </nav>
-        <AuthSlot />
+        <div className="account">
+          <div className="lang-switch" role="group" aria-label={t.language}>
+            <button type="button" className={lang === "en" ? "is-on" : ""} onClick={() => setLang("en")}>EN</button>
+            <button type="button" className={lang === "ms" ? "is-on" : ""} onClick={() => setLang("ms")}>BM</button>
+          </div>
+          <AuthSlot />
+        </div>
       </header>
       <main className="page">{children}</main>
-      <p className="site-foot">Permits are reviewed by campus staff. Payments are in RM.</p>
+      <p className="site-foot">{t.foot}</p>
     </div>
   );
 }
 
 function AuthSlot() {
   const { authPending, user } = useMe();
+  const { t } = useI18n();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted || authPending) {
@@ -153,15 +162,11 @@ function AuthSlot() {
   if (!user) {
     return (
       <Link to="/login" className="btn btn-signal">
-        Sign in
+        {t.signIn}
       </Link>
     );
   }
-  return (
-    <div className="account">
-      <UserButton />
-    </div>
-  );
+  return <UserButton />;
 }
 
 export function Loading({ label }: { label: string }) {
@@ -176,19 +181,20 @@ export function Loading({ label }: { label: string }) {
 
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { authPending, user, mePending, sessionError } = useMe();
+  const { t } = useI18n();
   const href = useRouterState({ select: (s) => s.location.href });
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   if (!mounted || authPending || (user && mePending && !sessionError)) {
-    return <Loading label="Checking your pass" />;
+    return <Loading label={t.checking} />;
   }
   if (sessionError) {
     return (
       <section className="empty">
-        <h2>Session expired</h2>
-        <p>{sessionError}</p>
+        <h2>{t.sessionTitle}</h2>
+        <p>{sessionError === "load" ? t.accountLoad : t.sessionBody}</p>
         <Link to="/login" className="btn btn-signal">
-          Sign in
+          {t.signIn}
         </Link>
       </section>
     );
@@ -202,13 +208,14 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
 export function RequireStaff({ children }: { children: ReactNode }) {
   const { role } = useMe();
+  const { t } = useI18n();
   if (role !== "admin" && role !== "viewer") {
     return (
       <section className="empty">
-        <h2>Staff only</h2>
-        <p>This desk is for admins and viewers. Applicants stay on the lot map.</p>
+        <h2>{t.staffOnlyTitle}</h2>
+        <p>{t.staffOnlyBody}</p>
         <Link to="/" className="btn btn-signal">
-          Back to the lot
+          {t.backLot}
         </Link>
       </section>
     );

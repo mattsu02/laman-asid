@@ -2,6 +2,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { MeProvider, Shell } from "@/components/app-shell";
+import { I18nProvider } from "@/lib/parkpass/i18n";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRoute({
@@ -37,11 +38,13 @@ export const Route = createRootRoute({
       <body>
         <PreviewHostBridge />
         <AuthProvider>
-          <MeProvider>
-            <Shell>
-              <Outlet />
-            </Shell>
-          </MeProvider>
+          <I18nProvider>
+            <MeProvider>
+              <Shell>
+                <Outlet />
+              </Shell>
+            </MeProvider>
+          </I18nProvider>
         </AuthProvider>
         <Scripts />
       </body>

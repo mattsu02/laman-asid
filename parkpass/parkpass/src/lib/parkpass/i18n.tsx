@@ -1,0 +1,923 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+
+export type Lang = "en" | "ms";
+const KEY = "parkpass-lang";
+
+export type Copy = {
+  brandSub: string;
+  navApply: string;
+  navApps: string;
+  navStaff: string;
+  navGate: string;
+  navHelp: string;
+  signIn: string;
+  foot: string;
+  language: string;
+  checking: string;
+  sessionTitle: string;
+  sessionBody: string;
+  accountLoad: string;
+  staffOnlyTitle: string;
+  staffOnlyBody: string;
+  backLot: string;
+  loadingLot: string;
+  wrongTurn: string;
+  notOnMap: string;
+  notOnMapBody: string;
+  tryAgain: string;
+  working: string;
+  saving: string;
+  uploading: string;
+  opening: string;
+  preparing: string;
+  view: string;
+  download: string;
+  downloadPdf: string;
+  homeKicker: string;
+  homeTitle: string;
+  homeLede: string;
+  applyKicker: string;
+  applyTitle: string;
+  applyLede: string;
+  applyNote: string;
+  signInToKeep: string;
+  driver: string;
+  fullName: string;
+  phone: string;
+  address: string;
+  vehicleDates: string;
+  plate: string;
+  model: string;
+  color: string;
+  startDate: string;
+  endDate: string;
+  quote: (days: number, amount: string) => string;
+  documents: string;
+  licence: string;
+  insurance: string;
+  roadTax: string;
+  ic: string;
+  submitting: string;
+  submit: string;
+  signInToSubmit: string;
+  docsMissingTitle: string;
+  docsMissing: string;
+  appNotSent: string;
+  appSent: string;
+  appSentBody: string;
+  genericError: string;
+  loginKicker: string;
+  loginTitle: string;
+  loginLede: string;
+  createAccount: string;
+  email: string;
+  password: string;
+  passwordShortTitle: string;
+  passwordShort: string;
+  signInFail: string;
+  createFail: string;
+  accountCreated: string;
+  signedIn: string;
+  signInEmail: string;
+  continueFailTitle: string;
+  continueFail: string;
+  backSignIn: string;
+  appsKicker: string;
+  appsTitle: string;
+  loadingApps: string;
+  loadAppsFail: string;
+  ongoing: string;
+  accepted: string;
+  rejected: string;
+  ended: string;
+  noneYet: string;
+  noneYetBody: string;
+  browse: string;
+  nothingIn: (tab: string) => string;
+  nothingInBody: string;
+  bayReserved: string;
+  bayNone: string;
+  fromTo: (from: string, to: string, name: string) => string;
+  payment: string;
+  letterHidden: string;
+  payInto: string;
+  bank: string;
+  accountName: string;
+  accountNumber: string;
+  amountLater: string;
+  transferThen: string;
+  receipt: string;
+  submitReceipt: string;
+  receiptMissingTitle: string;
+  receiptMissing: string;
+  receiptNotSent: string;
+  receiptSent: string;
+  receiptSentBody: string;
+  uploadFailed: string;
+  viewReceipt: string;
+  viewLetter: string;
+  letterLater: string;
+  fileOpenFail: string;
+  fileSaveFail: string;
+  gateKicker: string;
+  gateTitle: string;
+  gateLede: string;
+  gateLoadFail: string;
+  loadingGate: string;
+  searchGate: string;
+  downloadCsv: string;
+  noPaid: string;
+  noPaidBody: string;
+  noMatches: string;
+  noMatchesBody: string;
+  name: string;
+  bay: string;
+  ends: string;
+  staffDesk: string;
+  viewerNote: string;
+  tabApplications: string;
+  tabLetters: string;
+  tabZones: string;
+  tabUsers: string;
+  buildingsFail: string;
+  loadingBuildings: string;
+  addBuilding: string;
+  dorm: string;
+  buildingNo: string;
+  slots: string;
+  slotCount: string;
+  createBuilding: string;
+  checkBuilding: string;
+  buildingNotSaved: string;
+  buildingAdded: string;
+  slotsKept: string;
+  buildingSaved: string;
+  baysKeptApps: string;
+  baysKept: string;
+  deleteBuildingTitle: string;
+  deleteBuildingBody: string;
+  deleteBuilding: string;
+  buildingNotDeleted: string;
+  buildingDeleted: string;
+  saveBuilding: string;
+  nSlots: (n: number) => string;
+  buildingLine: (dorm: string, n: number) => string;
+  noPhoto: string;
+  permitLinked: string;
+  bayStatus: (code: string) => string;
+  available: string;
+  occupied: string;
+  closed: string;
+  replacePhoto: string;
+  bayPhoto: string;
+  removePhoto: string;
+  removePhotoTitle: (code: string) => string;
+  removePhotoBody: string;
+  photoNotRemoved: string;
+  photoRemoved: string;
+  photoSaved: string;
+  photoNotSaved: string;
+  removeBayTitle: (code: string) => string;
+  removeBayBody: string;
+  removeBay: string;
+  bayNotRemoved: string;
+  bayRemoved: string;
+  remove: string;
+  loadingPhoto: string;
+  photoAlt: (code: string) => string;
+  lettersTitle: string;
+  lettersLede: string;
+  lettersEmpty: string;
+  letterBuildFail: string;
+  to: string;
+  searchApps: string;
+  searchAppsPh: string;
+  all: string;
+  pending: string;
+  endingMonth: (n: number) => string;
+  studentsEmpty: string;
+  filterEmpty: string;
+  filterEmptyBody: string;
+  endingNotice: string;
+  chooseBay: string;
+  amountRm: string;
+  suggested: (days: number, amount: string) => string;
+  suggestedShort: (days: number, amount: string) => string;
+  accept: string;
+  reject: string;
+  assignBay: string;
+  setAmount: string;
+  markPaid: string;
+  letterPdf: string;
+  rejectTitle: string;
+  rejectBody: string;
+  paidTitle: string;
+  paidBody: string;
+  notSaved: string;
+  emailed: string;
+  mailFail: string;
+  acceptedDone: string;
+  rejectedDone: string;
+  paidDone: string;
+  amountDone: string;
+  letterDone: string;
+  bayDone: string;
+  usersTitle: string;
+  usersLede: string;
+  usersForbidden: string;
+  usersFail: string;
+  loadingUsers: string;
+  you: string;
+  noRole: string;
+  assign: string;
+  roleTitle: (name: string, role: string) => string;
+  roleBody: string;
+  saveRole: string;
+  roleNotSaved: string;
+  roleSaved: string;
+  roleNow: (name: string, role: string) => string;
+  admin: string;
+  viewer: string;
+  applicant: string;
+  statusPending: string;
+  statusAccepted: string;
+  statusEnded: string;
+  statusRejected: string;
+  payPaid: string;
+  payWait: string;
+  payUnpaid: string;
+  amountUnset: string;
+  evSubmitted: string;
+  evAccepted: string;
+  evRejected: string;
+  evBay: string;
+  evAmount: string;
+  evPaid: string;
+  evLetter: string;
+  evEnded: string;
+  months: string[];
+  guideLangTitle: string;
+  guideLangText: string;
+  guideApplyTitle: string;
+  guideApplyText: string;
+  guidePriceTitle: string;
+  guidePriceText: string;
+  guidePayTitle: string;
+  guidePayText: string;
+  guideLetterTitle: string;
+  guideLetterText: string;
+  next: string;
+  back: string;
+  skip: string;
+  gotIt: string;
+};
+
+const en: Copy = {
+  brandSub: "Campus bays",
+  navApply: "Apply",
+  navApps: "My applications",
+  navStaff: "Staff desk",
+  navGate: "Gate list",
+  navHelp: "How to apply",
+  signIn: "Sign in",
+  foot: "Permits are reviewed by campus staff. Payments are in RM.",
+  language: "Language",
+  checking: "Checking your pass",
+  sessionTitle: "Session expired",
+  sessionBody: "Your session expired. Sign in again to continue.",
+  accountLoad: "We couldn't load your account. Refresh and try again.",
+  staffOnlyTitle: "Staff only",
+  staffOnlyBody: "This desk is for admins and viewers. Applicants stay on the application form.",
+  backLot: "Back to apply",
+  loadingLot: "Loading the lot",
+  wrongTurn: "Wrong turn",
+  notOnMap: "That page is not on the map",
+  notOnMapBody: "The bay or desk you asked for is not here.",
+  tryAgain: "Try again",
+  working: "Working…",
+  saving: "Saving…",
+  uploading: "Uploading…",
+  opening: "Opening…",
+  preparing: "Preparing…",
+  view: "View",
+  download: "Download",
+  downloadPdf: "Download PDF",
+  homeKicker: "College parking control",
+  homeTitle: "UiTM Kampus Dengkil Parking Management",
+  homeLede: "Apply below. Campus staff choose the bay after they review your permit. Which stalls are free is not shown to applicants.",
+  applyKicker: "Permit application",
+  applyTitle: "Apply for a bay",
+  applyLede: "Staff assign the parking spot. Tell them the dates you need the stall, from the start date through the end date.",
+  applyNote: "Documents must be a PDF or image, 10MB or smaller. If the permit is accepted, transfer the RM amount to Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil (Bank Islam 12261010006588) and upload the receipt.",
+  signInToKeep: "Sign in to submit. Your details stay on this page until you do.",
+  driver: "Driver",
+  fullName: "Full name",
+  phone: "Phone number",
+  address: "Address",
+  vehicleDates: "Vehicle and dates",
+  plate: "Vehicle plate",
+  model: "Vehicle model",
+  color: "Vehicle color",
+  startDate: "Start date",
+  endDate: "End date",
+  quote: (days, amount) => `RM80 per 30 days, counting both dates. ${days} days comes to RM ${amount}. Staff can adjust this.`,
+  documents: "Documents",
+  licence: "Driving licence",
+  insurance: "Vehicle insurance",
+  roadTax: "Road tax",
+  ic: "Identification card (IC)",
+  submitting: "Submitting…",
+  submit: "Submit application",
+  signInToSubmit: "Sign in to submit",
+  docsMissingTitle: "Documents missing",
+  docsMissing: "Upload your driving licence, vehicle insurance, road tax, and identification card.",
+  appNotSent: "Application not sent",
+  appSent: "Application sent",
+  appSentBody: "Staff will review it and assign a bay.",
+  genericError: "Something went wrong. Please try again.",
+  loginKicker: "Gatehouse",
+  loginTitle: "Sign in",
+  loginLede: "Email and password. The first person to create an account becomes the admin.",
+  createAccount: "Create account",
+  email: "Email",
+  password: "Password",
+  passwordShortTitle: "Password too short",
+  passwordShort: "Use at least 8 characters.",
+  signInFail: "Could not sign in",
+  createFail: "Could not create the account",
+  accountCreated: "Account created",
+  signedIn: "Signed in",
+  signInEmail: "Sign in with email",
+  continueFailTitle: "Sign-in did not finish",
+  continueFail: "The gate did not receive a session. Try again from the sign-in page.",
+  backSignIn: "Back to sign in",
+  appsKicker: "Your permits",
+  appsTitle: "My applications",
+  loadingApps: "Loading applications",
+  loadAppsFail: "Couldn't load applications",
+  ongoing: "Ongoing",
+  accepted: "Accepted",
+  rejected: "Rejected",
+  ended: "Ended",
+  noneYet: "No applications yet",
+  noneYetBody: "Fill in the form on the front page to start a permit.",
+  browse: "Go to the form",
+  nothingIn: (tab) => `Nothing in ${tab}`,
+  nothingInBody: "Applications you submit will land in the matching tab.",
+  bayReserved: "Bay reserved",
+  bayNone: "Bay not assigned yet",
+  fromTo: (from, to, name) => `From ${from} to ${to} · ${name}`,
+  payment: "Payment",
+  letterHidden: "The approval letter is not issued until staff confirm this payment. The bay stays hidden until then.",
+  payInto: "Pay into this account",
+  bank: "Bank",
+  accountName: "Account name",
+  accountNumber: "Account number",
+  amountLater: "Amount not set yet. You can upload a receipt once staff set the amount.",
+  transferThen: "Transfer the amount above, then upload the receipt.",
+  receipt: "Payment receipt",
+  submitReceipt: "Submit receipt",
+  receiptMissingTitle: "Receipt missing",
+  receiptMissing: "Choose a receipt image or PDF.",
+  receiptNotSent: "Receipt not sent",
+  receiptSent: "Receipt sent",
+  receiptSentBody: "Staff will check the payment.",
+  uploadFailed: "Upload failed",
+  viewReceipt: "View receipt",
+  viewLetter: "View approval letter",
+  letterLater: "Approval letter not uploaded yet.",
+  fileOpenFail: "Could not open that file",
+  fileSaveFail: "Could not download that file",
+  gateKicker: "Barrier",
+  gateTitle: "Gate list",
+  gateLede: "Paid permits that are still inside their rental dates. Ended permits are left off.",
+  gateLoadFail: "Couldn't load the gate list",
+  loadingGate: "Loading the gate list…",
+  searchGate: "Search name, plate, or bay",
+  downloadCsv: "Download CSV",
+  noPaid: "No paid permits",
+  noPaidBody: "Nothing is cleared for the barrier right now.",
+  noMatches: "No matches",
+  noMatchesBody: "Try another name or plate.",
+  name: "Name",
+  bay: "Bay",
+  ends: "Ends",
+  staffDesk: "Staff desk",
+  viewerNote: "You can read applications, documents, and letters. Nothing here can be changed.",
+  tabApplications: "Applications",
+  tabLetters: "Approval letter generation",
+  tabZones: "Zones & slots",
+  tabUsers: "Users & roles",
+  buildingsFail: "Couldn't load buildings",
+  loadingBuildings: "Loading buildings…",
+  addBuilding: "Add a building",
+  dorm: "Dorm",
+  buildingNo: "Building number",
+  slots: "Slots",
+  slotCount: "Slot count",
+  createBuilding: "Create building",
+  checkBuilding: "Check the building",
+  buildingNotSaved: "Building not saved",
+  buildingAdded: "Building added",
+  slotsKept: "Slots with applications were kept.",
+  buildingSaved: "Building saved",
+  baysKeptApps: "Existing bays were kept, including ones that still have applications.",
+  baysKept: "Existing bays were kept.",
+  deleteBuildingTitle: "Delete this building?",
+  deleteBuildingBody: "Its bays go with it. This cannot be undone.",
+  deleteBuilding: "Delete building",
+  buildingNotDeleted: "Building not deleted",
+  buildingDeleted: "Building deleted",
+  saveBuilding: "Save building",
+  nSlots: (n) => `${n} slots`,
+  buildingLine: (dorm, n) => `${dorm} · building ${n}`,
+  noPhoto: "No photo",
+  permitLinked: "Permit linked",
+  bayStatus: (code) => `Status for bay ${code}`,
+  available: "Available",
+  occupied: "Occupied",
+  closed: "Closed",
+  replacePhoto: "Replace photo",
+  bayPhoto: "Bay photo",
+  removePhoto: "Remove photo",
+  removePhotoTitle: (code) => `Remove the photo for ${code}?`,
+  removePhotoBody: "The bay stays. Only the picture is removed.",
+  photoNotRemoved: "Photo not removed",
+  photoRemoved: "Photo removed",
+  photoSaved: "Bay photo saved",
+  photoNotSaved: "Photo not saved",
+  removeBayTitle: (code) => `Remove ${code}?`,
+  removeBayBody: "Only remove a bay that is not needed.",
+  removeBay: "Remove bay",
+  bayNotRemoved: "Bay not removed",
+  bayRemoved: "Bay removed",
+  remove: "Remove",
+  loadingPhoto: "Loading photo…",
+  photoAlt: (code) => `Photo of bay ${code}`,
+  lettersTitle: "Approval letter generation",
+  lettersLede: "Download one PDF to print. It starts with the offer letter filled from the application, then the licence, insurance, road tax, identification card, and receipt when those files were uploaded.",
+  lettersEmpty: "When students apply, you can generate the letter from here.",
+  letterBuildFail: "Could not build the approval letter",
+  to: "to",
+  searchApps: "Search name, plate, or bay",
+  searchAppsPh: "Name, plate, PL 14T",
+  all: "All",
+  pending: "Pending",
+  endingMonth: (n) => (n ? `Ending this month (${n})` : "Ending this month"),
+  studentsEmpty: "When students apply, their permits show up here.",
+  filterEmpty: "No matches",
+  filterEmptyBody: "Try another name, plate, bay, or filter.",
+  endingNotice: "Ending this month",
+  chooseBay: "Choose a bay",
+  amountRm: "Amount (RM)",
+  suggested: (days, amount) => `RM80 per 30 days. Suggested for ${days} days: RM ${amount}. You can change it.`,
+  suggestedShort: (days, amount) => `Suggested for ${days} days: RM ${amount}`,
+  accept: "Accept",
+  reject: "Reject",
+  assignBay: "Assign bay",
+  setAmount: "Set amount",
+  markPaid: "Mark paid",
+  letterPdf: "Approval letter PDF",
+  rejectTitle: "Reject this application?",
+  rejectBody: "The applicant will see it as rejected.",
+  paidTitle: "Mark this payment as paid?",
+  paidBody: "Do this only after the receipt is correct.",
+  notSaved: "Not saved",
+  emailed: "The applicant was emailed.",
+  mailFail: "Saved, but the email was not sent",
+  acceptedDone: "Application accepted",
+  rejectedDone: "Application rejected",
+  paidDone: "Payment marked as paid",
+  amountDone: "Amount saved",
+  letterDone: "Approval letter uploaded",
+  bayDone: "Parking bay assigned",
+  usersTitle: "Users & roles",
+  usersLede: "Roles live in the protected user_roles table. The college always keeps at least one admin.",
+  usersForbidden: "Only an admin can assign roles.",
+  usersFail: "Couldn't load users.",
+  loadingUsers: "Loading users…",
+  you: "You",
+  noRole: "No role yet",
+  assign: "Assign",
+  roleTitle: (name, role) => `Change ${name} to ${role}?`,
+  roleBody: "Only an admin can assign roles.",
+  saveRole: "Save role",
+  roleNotSaved: "Role not saved",
+  roleSaved: "Role saved",
+  roleNow: (name, role) => `${name} is now ${role}.`,
+  admin: "Admin",
+  viewer: "Viewer",
+  applicant: "Applicant",
+  statusPending: "Pending review",
+  statusAccepted: "Accepted",
+  statusEnded: "Ended",
+  statusRejected: "Rejected",
+  payPaid: "Paid",
+  payWait: "Waiting for verification",
+  payUnpaid: "Unpaid",
+  amountUnset: "Amount not set yet",
+  evSubmitted: "Application submitted",
+  evAccepted: "Accepted",
+  evRejected: "Rejected",
+  evBay: "Bay assigned",
+  evAmount: "Amount set",
+  evPaid: "Payment marked paid",
+  evLetter: "Approval letter uploaded",
+  evEnded: "Permit ended",
+  months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  guideLangTitle: "Switch the language",
+  guideLangText: "Use EN or BM at the top of ParkPass. The name ParkPass stays the same in both languages. Open How to apply again after you switch, and this guide follows that language.",
+  guideApplyTitle: "Apply on the front page",
+  guideApplyText: "Fill in your details, the vehicle, and the dates you need the bay. Upload your licence, insurance, road tax, and identification card.",
+  guidePriceTitle: "Staff set the price",
+  guidePriceText: "The rate is RM80 for every 30 days, counting the start date and the end date. Staff can change that amount. You will not see which bay you have until the payment is confirmed.",
+  guidePayTitle: "Pay the campus account",
+  guidePayText: "Transfer the amount to Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, account 12261010006588. Then upload the receipt under My applications.",
+  guideLetterTitle: "The letter comes after payment",
+  guideLetterText: "The approval letter is not issued while the payment is still unpaid. After staff mark it as paid and upload the letter, your bay appears and the PDF is emailed to you.",
+  next: "Next",
+  back: "Back",
+  skip: "Skip",
+  gotIt: "Got it",
+};
+
+const ms: Copy = {
+  brandSub: "Petak kampus",
+  navApply: "Mohon",
+  navApps: "Permohonan saya",
+  navStaff: "Meja staf",
+  navGate: "Senarai pagar",
+  navHelp: "Cara memohon",
+  signIn: "Log masuk",
+  foot: "Permit disemak oleh staf kampus. Bayaran dalam RM.",
+  language: "Bahasa",
+  checking: "Menyemak pas anda",
+  sessionTitle: "Sesi tamat",
+  sessionBody: "Sesi anda telah tamat. Log masuk semula untuk teruskan.",
+  accountLoad: "Akaun tidak dapat dimuatkan. Muat semula dan cuba lagi.",
+  staffOnlyTitle: "Staf sahaja",
+  staffOnlyBody: "Meja ini untuk admin dan pemerhati. Pemohon kekal di borang permohonan.",
+  backLot: "Kembali ke borang",
+  loadingLot: "Memuatkan halaman",
+  wrongTurn: "Laluan salah",
+  notOnMap: "Halaman ini tiada",
+  notOnMapBody: "Petak atau meja yang anda minta tiada di sini.",
+  tryAgain: "Cuba lagi",
+  working: "Sedang diproses…",
+  saving: "Menyimpan…",
+  uploading: "Memuat naik…",
+  opening: "Membuka…",
+  preparing: "Menyediakan…",
+  view: "Lihat",
+  download: "Muat turun",
+  downloadPdf: "Muat turun PDF",
+  homeKicker: "Kawalan parkir kolej",
+  homeTitle: "Pengurusan Parkir UiTM Kampus Dengkil",
+  homeLede: "Mohon di bawah. Staf kampus pilih petak selepas menyemak permit. Petak yang kosong tidak ditunjukkan kepada pemohon.",
+  applyKicker: "Permohonan permit",
+  applyTitle: "Mohon petak",
+  applyLede: "Staf yang menetapkan petak parkir. Nyatakan tarikh mula hingga tarikh tamat sewaan.",
+  applyNote: "Dokumen mestilah PDF atau gambar, 10MB atau lebih kecil. Jika permit diterima, pindahkan jumlah RM ke Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil (Bank Islam 12261010006588) dan muat naik resit.",
+  signInToKeep: "Log masuk untuk hantar. Butiran anda kekal di halaman ini sehingga anda log masuk.",
+  driver: "Pemandu",
+  fullName: "Nama penuh",
+  phone: "Nombor telefon",
+  address: "Alamat",
+  vehicleDates: "Kenderaan dan tarikh",
+  plate: "Nombor plat",
+  model: "Model kenderaan",
+  color: "Warna kenderaan",
+  startDate: "Tarikh mula",
+  endDate: "Tarikh tamat",
+  quote: (days, amount) => `RM80 bagi setiap 30 hari, termasuk kedua-dua tarikh. ${days} hari menjadi RM ${amount}. Staf boleh ubah jumlah ini.`,
+  documents: "Dokumen",
+  licence: "Lesen memandu",
+  insurance: "Insurans kenderaan",
+  roadTax: "Cukai jalan",
+  ic: "Kad pengenalan (IC)",
+  submitting: "Menghantar…",
+  submit: "Hantar permohonan",
+  signInToSubmit: "Log masuk untuk hantar",
+  docsMissingTitle: "Dokumen tidak lengkap",
+  docsMissing: "Muat naik lesen memandu, insurans kenderaan, cukai jalan, dan kad pengenalan.",
+  appNotSent: "Permohonan tidak dihantar",
+  appSent: "Permohonan dihantar",
+  appSentBody: "Staf akan menyemak dan menetapkan petak.",
+  genericError: "Ada masalah. Sila cuba lagi.",
+  loginKicker: "Pondok",
+  loginTitle: "Log masuk",
+  loginLede: "E-mel dan kata laluan. Orang pertama yang cipta akaun menjadi admin.",
+  createAccount: "Cipta akaun",
+  email: "E-mel",
+  password: "Kata laluan",
+  passwordShortTitle: "Kata laluan terlalu pendek",
+  passwordShort: "Gunakan sekurang-kurangnya 8 aksara.",
+  signInFail: "Tidak dapat log masuk",
+  createFail: "Akaun tidak dapat dicipta",
+  accountCreated: "Akaun dicipta",
+  signedIn: "Sudah log masuk",
+  signInEmail: "Log masuk dengan e-mel",
+  continueFailTitle: "Log masuk tidak selesai",
+  continueFail: "Sesi tidak diterima. Cuba lagi dari halaman log masuk.",
+  backSignIn: "Kembali ke log masuk",
+  appsKicker: "Permit anda",
+  appsTitle: "Permohonan saya",
+  loadingApps: "Memuatkan permohonan",
+  loadAppsFail: "Permohonan tidak dapat dimuatkan",
+  ongoing: "Sedang diproses",
+  accepted: "Diterima",
+  rejected: "Ditolak",
+  ended: "Tamat",
+  noneYet: "Belum ada permohonan",
+  noneYetBody: "Isi borang di halaman depan untuk mulakan permit.",
+  browse: "Pergi ke borang",
+  nothingIn: (tab) => `Tiada dalam ${tab}`,
+  nothingInBody: "Permohonan yang dihantar akan masuk ke tab yang sepadan.",
+  bayReserved: "Petak ditempah",
+  bayNone: "Petak belum ditetapkan",
+  fromTo: (from, to, name) => `Dari ${from} hingga ${to} · ${name}`,
+  payment: "Bayaran",
+  letterHidden: "Surat kelulusan tidak dikeluarkan sehingga staf sahkan bayaran ini. Petak kekal tersembunyi sehingga itu.",
+  payInto: "Bayar ke akaun ini",
+  bank: "Bank",
+  accountName: "Nama akaun",
+  accountNumber: "Nombor akaun",
+  amountLater: "Jumlah belum ditetapkan. Anda boleh muat naik resit selepas staf tetapkan jumlah.",
+  transferThen: "Pindahkan jumlah di atas, kemudian muat naik resit.",
+  receipt: "Resit bayaran",
+  submitReceipt: "Hantar resit",
+  receiptMissingTitle: "Resit tiada",
+  receiptMissing: "Pilih gambar atau PDF resit.",
+  receiptNotSent: "Resit tidak dihantar",
+  receiptSent: "Resit dihantar",
+  receiptSentBody: "Staf akan menyemak bayaran.",
+  uploadFailed: "Muat naik gagal",
+  viewReceipt: "Lihat resit",
+  viewLetter: "Lihat surat kelulusan",
+  letterLater: "Surat kelulusan belum dimuat naik.",
+  fileOpenFail: "Fail tidak dapat dibuka",
+  fileSaveFail: "Fail tidak dapat dimuat turun",
+  gateKicker: "Palang",
+  gateTitle: "Senarai pagar",
+  gateLede: "Permit yang sudah dibayar dan masih dalam tempoh sewaan. Permit yang tamat tidak disenaraikan.",
+  gateLoadFail: "Senarai pagar tidak dapat dimuatkan",
+  loadingGate: "Memuatkan senarai pagar…",
+  searchGate: "Cari nama, plat, atau petak",
+  downloadCsv: "Muat turun CSV",
+  noPaid: "Tiada permit berbayar",
+  noPaidBody: "Tiada kenderaan yang dibenarkan melalui palang sekarang.",
+  noMatches: "Tiada padanan",
+  noMatchesBody: "Cuba nama atau plat yang lain.",
+  name: "Nama",
+  bay: "Petak",
+  ends: "Tamat",
+  staffDesk: "Meja staf",
+  viewerNote: "Anda boleh baca permohonan, dokumen, dan surat. Tiada apa yang boleh diubah.",
+  tabApplications: "Permohonan",
+  tabLetters: "Jana surat kelulusan",
+  tabZones: "Zon & petak",
+  tabUsers: "Pengguna & peranan",
+  buildingsFail: "Bangunan tidak dapat dimuatkan",
+  loadingBuildings: "Memuatkan bangunan…",
+  addBuilding: "Tambah bangunan",
+  dorm: "Kolej",
+  buildingNo: "Nombor bangunan",
+  slots: "Petak",
+  slotCount: "Bilangan petak",
+  createBuilding: "Cipta bangunan",
+  checkBuilding: "Semak bangunan",
+  buildingNotSaved: "Bangunan tidak disimpan",
+  buildingAdded: "Bangunan ditambah",
+  slotsKept: "Petak yang ada permohonan dikekalkan.",
+  buildingSaved: "Bangunan disimpan",
+  baysKeptApps: "Petak sedia ada dikekalkan, termasuk yang masih ada permohonan.",
+  baysKept: "Petak sedia ada dikekalkan.",
+  deleteBuildingTitle: "Padam bangunan ini?",
+  deleteBuildingBody: "Petaknya turut dipadam. Tindakan ini tidak boleh dibuat asal.",
+  deleteBuilding: "Padam bangunan",
+  buildingNotDeleted: "Bangunan tidak dipadam",
+  buildingDeleted: "Bangunan dipadam",
+  saveBuilding: "Simpan bangunan",
+  nSlots: (n) => `${n} petak`,
+  buildingLine: (dorm, n) => `${dorm} · bangunan ${n}`,
+  noPhoto: "Tiada gambar",
+  permitLinked: "Ada permit",
+  bayStatus: (code) => `Status petak ${code}`,
+  available: "Kosong",
+  occupied: "Diisi",
+  closed: "Ditutup",
+  replacePhoto: "Ganti gambar",
+  bayPhoto: "Gambar petak",
+  removePhoto: "Buang gambar",
+  removePhotoTitle: (code) => `Buang gambar ${code}?`,
+  removePhotoBody: "Petak kekal. Gambar sahaja dibuang.",
+  photoNotRemoved: "Gambar tidak dibuang",
+  photoRemoved: "Gambar dibuang",
+  photoSaved: "Gambar petak disimpan",
+  photoNotSaved: "Gambar tidak disimpan",
+  removeBayTitle: (code) => `Buang ${code}?`,
+  removeBayBody: "Buang hanya petak yang tidak diperlukan.",
+  removeBay: "Buang petak",
+  bayNotRemoved: "Petak tidak dibuang",
+  bayRemoved: "Petak dibuang",
+  remove: "Buang",
+  loadingPhoto: "Memuatkan gambar…",
+  photoAlt: (code) => `Gambar petak ${code}`,
+  lettersTitle: "Jana surat kelulusan",
+  lettersLede: "Muat turun satu PDF untuk dicetak. Ia bermula dengan surat tawaran yang diisi dari permohonan, kemudian lesen, insurans, cukai jalan, kad pengenalan, dan resit jika fail itu telah dimuat naik.",
+  lettersEmpty: "Apabila pelajar memohon, surat boleh dijana di sini.",
+  letterBuildFail: "Surat kelulusan tidak dapat dibina",
+  to: "hingga",
+  searchApps: "Cari nama, plat, atau petak",
+  searchAppsPh: "Nama, plat, PL 14T",
+  all: "Semua",
+  pending: "Menunggu",
+  endingMonth: (n) => (n ? `Tamat bulan ini (${n})` : "Tamat bulan ini"),
+  studentsEmpty: "Apabila pelajar memohon, permit mereka muncul di sini.",
+  filterEmpty: "Tiada padanan",
+  filterEmptyBody: "Cuba nama, plat, petak, atau penapis yang lain.",
+  endingNotice: "Tamat bulan ini",
+  chooseBay: "Pilih petak",
+  amountRm: "Jumlah (RM)",
+  suggested: (days, amount) => `RM80 bagi setiap 30 hari. Cadangan untuk ${days} hari: RM ${amount}. Anda boleh ubah.`,
+  suggestedShort: (days, amount) => `Cadangan untuk ${days} hari: RM ${amount}`,
+  accept: "Terima",
+  reject: "Tolak",
+  assignBay: "Tetapkan petak",
+  setAmount: "Tetapkan jumlah",
+  markPaid: "Tanda sudah bayar",
+  letterPdf: "PDF surat kelulusan",
+  rejectTitle: "Tolak permohonan ini?",
+  rejectBody: "Pemohon akan nampak status ditolak.",
+  paidTitle: "Tanda bayaran ini sebagai sudah dibayar?",
+  paidBody: "Lakukan hanya selepas resit disahkan betul.",
+  notSaved: "Tidak disimpan",
+  emailed: "E-mel telah dihantar kepada pemohon.",
+  mailFail: "Disimpan, tetapi e-mel tidak dihantar",
+  acceptedDone: "Permohonan diterima",
+  rejectedDone: "Permohonan ditolak",
+  paidDone: "Bayaran ditanda sudah dibayar",
+  amountDone: "Jumlah disimpan",
+  letterDone: "Surat kelulusan dimuat naik",
+  bayDone: "Petak parkir ditetapkan",
+  usersTitle: "Pengguna & peranan",
+  usersLede: "Peranan disimpan dalam jadual user_roles yang dilindungi. Kolej sentiasa mengekalkan sekurang-kurangnya seorang admin.",
+  usersForbidden: "Hanya admin boleh tetapkan peranan.",
+  usersFail: "Pengguna tidak dapat dimuatkan.",
+  loadingUsers: "Memuatkan pengguna…",
+  you: "Anda",
+  noRole: "Belum ada peranan",
+  assign: "Tetapkan",
+  roleTitle: (name, role) => `Tukar ${name} kepada ${role}?`,
+  roleBody: "Hanya admin boleh tetapkan peranan.",
+  saveRole: "Simpan peranan",
+  roleNotSaved: "Peranan tidak disimpan",
+  roleSaved: "Peranan disimpan",
+  roleNow: (name, role) => `${name} kini ${role}.`,
+  admin: "Admin",
+  viewer: "Pemerhati",
+  applicant: "Pemohon",
+  statusPending: "Menunggu semakan",
+  statusAccepted: "Diterima",
+  statusEnded: "Tamat",
+  statusRejected: "Ditolak",
+  payPaid: "Sudah bayar",
+  payWait: "Menunggu pengesahan",
+  payUnpaid: "Belum bayar",
+  amountUnset: "Jumlah belum ditetapkan",
+  evSubmitted: "Permohonan dihantar",
+  evAccepted: "Diterima",
+  evRejected: "Ditolak",
+  evBay: "Petak ditetapkan",
+  evAmount: "Jumlah ditetapkan",
+  evPaid: "Bayaran disahkan",
+  evLetter: "Surat kelulusan dimuat naik",
+  evEnded: "Permit tamat",
+  months: ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogos", "Sep", "Okt", "Nov", "Dis"],
+  guideLangTitle: "Tukar bahasa",
+  guideLangText: "Guna butang EN atau BM di bahagian atas ParkPass. Nama ParkPass kekal sama dalam kedua-dua bahasa. Buka Cara memohon semula selepas bertukar, dan panduan ini ikut bahasa itu.",
+  guideApplyTitle: "Mohon di halaman depan",
+  guideApplyText: "Isi butiran anda, kenderaan, dan tarikh petak diperlukan. Muat naik lesen, insurans, cukai jalan, dan kad pengenalan.",
+  guidePriceTitle: "Staf tetapkan harga",
+  guidePriceText: "Kadarnya RM80 bagi setiap 30 hari, termasuk tarikh mula dan tarikh tamat. Staf boleh ubah jumlah itu. Anda tidak akan nampak petak sehingga bayaran disahkan.",
+  guidePayTitle: "Bayar ke akaun kampus",
+  guidePayText: "Pindahkan jumlah ke Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, akaun 12261010006588. Kemudian muat naik resit di Permohonan saya.",
+  guideLetterTitle: "Surat selepas bayaran",
+  guideLetterText: "Surat kelulusan tidak dikeluarkan selagi bayaran belum disahkan. Selepas staf tanda sudah bayar dan muat naik surat, petak anda muncul dan PDF dihantar melalui e-mel.",
+  next: "Seterusnya",
+  back: "Kembali",
+  skip: "Langkau",
+  gotIt: "Faham",
+};
+
+const copy: Record<Lang, Copy> = { en, ms };
+
+const knownMs: Record<string, string> = {
+  "Full name is required": "Nama penuh diperlukan",
+  "Enter a valid phone number": "Masukkan nombor telefon yang sah",
+  "Address is required": "Alamat diperlukan",
+  "Vehicle plate is required": "Nombor plat diperlukan",
+  "Vehicle model is required": "Model kenderaan diperlukan",
+  "Vehicle color is required": "Warna kenderaan diperlukan",
+  "Enter a real calendar date": "Masukkan tarikh yang sah",
+  "End date must be on or after the start date": "Tarikh tamat mestilah pada atau selepas tarikh mula",
+  "Slot not available": "Petak tidak tersedia",
+  "Enter a valid amount in RM": "Masukkan jumlah RM yang sah",
+  "Forbidden": "Tidak dibenarkan",
+  "Application not found": "Permohonan tidak dijumpai",
+  "This plate or account already has a permit covering those dates": "Plat atau akaun ini sudah ada permit pada tarikh tersebut",
+  "A receipt must be uploaded before payment is confirmed": "Resit perlu dimuat naik sebelum bayaran disahkan",
+  "Upload the approval letter only after payment is confirmed": "Muat naik surat kelulusan hanya selepas bayaran disahkan",
+};
+
+export function readLang(): Lang {
+  try {
+    return localStorage.getItem(KEY) === "ms" ? "ms" : "en";
+  } catch {
+    return "en";
+  }
+}
+
+export function textOf(lang: Lang, message: string): string {
+  if (lang !== "ms") return message;
+  return knownMs[message] ?? message;
+}
+
+export function uiDate(iso: string | null | undefined, t: Copy): string {
+  if (!iso) return "—";
+  const [year, month, day] = iso.slice(0, 10).split("-");
+  const index = Number(month) - 1;
+  if (!year || !day || index < 0 || index > 11) return iso;
+  return `${Number(day)} ${t.months[index]} ${year}`;
+}
+
+export function uiRm(amount: string | number | null | undefined, t: Copy): string {
+  if (amount === null || amount === undefined || amount === "") return t.amountUnset;
+  const value = typeof amount === "number" ? amount : Number(amount);
+  if (!Number.isFinite(value)) return t.amountUnset;
+  return `RM ${value.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function statusText(status: string, t: Copy): string {
+  if (status === "accepted") return t.statusAccepted;
+  if (status === "ended") return t.statusEnded;
+  if (status === "rejected") return t.statusRejected;
+  return t.statusPending;
+}
+
+export function payText(status: string, t: Copy): string {
+  if (status === "paid") return t.payPaid;
+  if (status === "pending_verification") return t.payWait;
+  return t.payUnpaid;
+}
+
+export function eventText(action: string, t: Copy): string {
+  if (action === "submitted") return t.evSubmitted;
+  if (action === "accepted") return t.evAccepted;
+  if (action === "rejected") return t.evRejected;
+  if (action === "bay_assigned") return t.evBay;
+  if (action === "amount_set") return t.evAmount;
+  if (action === "marked_paid") return t.evPaid;
+  if (action === "letter_uploaded") return t.evLetter;
+  if (action === "ended") return t.evEnded;
+  return action;
+}
+
+export function roleText(role: string, t: Copy): string {
+  if (role === "admin") return t.admin;
+  if (role === "viewer") return t.viewer;
+  return t.applicant;
+}
+
+type I18nValue = { lang: Lang; setLang: (lang: Lang) => void; t: Copy };
+
+const I18nContext = createContext<I18nValue | null>(null);
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>("en");
+  useEffect(() => {
+    setLangState(readLang());
+  }, []);
+  useEffect(() => {
+    document.documentElement.lang = lang === "ms" ? "ms" : "en";
+  }, [lang]);
+  const value = useMemo<I18nValue>(() => ({
+    lang,
+    setLang: (next) => {
+      setLangState(next);
+      try {
+        localStorage.setItem(KEY, next);
+      } catch {
+        /* ignore private mode */
+      }
+    },
+    t: copy[lang],
+  }), [lang]);
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
+}
+
+export function useI18n(): I18nValue {
+  const value = useContext(I18nContext);
+  if (!value) throw new Error("Language context is missing");
+  return value;
+}

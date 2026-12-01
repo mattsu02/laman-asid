@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ApplyForm } from "@/components/apply-form";
 import { pageMeta } from "@/lib/parkpass/schema";
+import { useI18n } from "@/lib/parkpass/i18n";
 
 export const Route = createFileRoute("/")({
   head: () =>
@@ -12,15 +13,14 @@ export const Route = createFileRoute("/")({
 });
 
 function Home() {
+  const { t } = useI18n();
   return (
     <>
       <section className="hero">
         <div>
-          <p className="kicker">College parking control</p>
-          <h1 className="campus-title">UiTM Kampus Dengkil Parking Management</h1>
-          <p className="lede">
-            Apply below. Campus staff choose the bay after they review your permit. Which stalls are free is not shown to applicants.
-          </p>
+          <p className="kicker">{t.homeKicker}</p>
+          <h1 className="campus-title">{t.homeTitle}</h1>
+          <p className="lede">{t.homeLede}</p>
         </div>
       </section>
       <ApplyForm />

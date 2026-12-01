@@ -6,6 +6,7 @@ import { listGatePermits, type GatePermit } from "@/lib/parkpass/api";
 import { deliverFile } from "@/lib/parkpass/files";
 import { formatDate } from "@/lib/parkpass/format";
 import { pageMeta } from "@/lib/parkpass/schema";
+import { useI18n } from "@/lib/parkpass/i18n";
 
 export const Route = createFileRoute("/gate")({
   head: () =>
@@ -31,6 +32,7 @@ function csvCell(value: string): string {
 }
 
 function GatePage() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<GatePermit[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -46,7 +48,7 @@ function GatePage() {
         }
       })
       .catch(() => {
-        if (!cancel) setError("Couldn't load the gate list.");
+        if (!cancel) setError("load");
       });
     return () => {
       cancel = true;
@@ -76,42 +78,42 @@ function GatePage() {
   return (
     <section className="stack">
       <header>
-        <p className="kicker">Barrier</p>
-        <h1>Gate list</h1>
-        <p className="lede">Paid permits that are still inside their rental dates. Ended permits are left off.</p>
+        <p className="kicker">{t.gateKicker}</p>
+        <h1>{t.gateTitle}</h1>
+        <p className="lede">{t.gateLede}</p>
       </header>
       {error ? (
         <section className="empty">
-          <h2>Couldn't load the gate list</h2>
-          <button type="button" className="btn btn-signal" onClick={() => setTick((value) => value + 1)}>Try again</button>
+          <h2>{t.gateLoadFail}</h2>
+          <button type="button" className="btn btn-signal" onClick={() => setTick((value) => value + 1)}>{t.tryAgain}</button>
         </section>
       ) : !rows ? (
-        <LoadingBlock label="Loading the gate list…" />
+        <LoadingBlock label={t.loadingGate} />
       ) : (
         <>
           <div className="row">
             <label className="field grow">
-              <span>Search name, plate, or bay</span>
+              <span>{t.searchGate}</span>
               <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="WXX 1234" />
             </label>
             <button type="button" className="btn btn-signal" disabled={visible.length === 0} onClick={downloadCsv}>
-              Download CSV
+              {t.downloadCsv}
             </button>
           </div>
           {visible.length === 0 ? (
             <section className="empty">
-              <h2>{rows.length === 0 ? "No paid permits" : "No matches"}</h2>
-              <p>{rows.length === 0 ? "Nothing is cleared for the barrier right now." : "Try another name or plate."}</p>
+              <h2>{rows.length === 0 ? t.noPaid : t.noMatches}</h2>
+              <p>{rows.length === 0 ? t.noPaidBody : t.noMatchesBody}</p>
             </section>
           ) : (
             <div className="table-wrap">
               <table className="gate-table">
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Plate</th>
-                    <th>Bay</th>
-                    <th>Ends</th>
+                    <th>{t.name}</th>
+                    <th>{t.plate}</th>
+                    <th>{t.bay}</th>
+                    <th>{t.ends}</th>
                   </tr>
                 </thead>
                 <tbody>
