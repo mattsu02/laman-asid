@@ -105,6 +105,8 @@ export type Copy = {
   accountCreated: string;
   signedIn: string;
   signInEmail: string;
+  signInGoogle: string;
+  or: string;
   continueFailTitle: string;
   continueFail: string;
   backSignIn: string;
@@ -414,6 +416,8 @@ const en: Copy = {
   accountCreated: "Account created",
   signedIn: "Signed in",
   signInEmail: "Sign in with email",
+  signInGoogle: "Continue with Google",
+  or: "or",
   continueFailTitle: "Sign-in did not finish",
   continueFail: "The gate did not receive a session. Try again from the sign-in page.",
   backSignIn: "Back to sign in",
@@ -723,6 +727,8 @@ const ms: Copy = {
   accountCreated: "Akaun dicipta",
   signedIn: "Sudah log masuk",
   signInEmail: "Log masuk dengan e-mel",
+  signInGoogle: "Teruskan dengan Google",
+  or: "atau",
   continueFailTitle: "Log masuk tidak selesai",
   continueFail: "Sesi tidak diterima. Cuba lagi dari halaman log masuk.",
   backSignIn: "Kembali ke log masuk",

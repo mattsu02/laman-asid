@@ -15,7 +15,7 @@ export const Route = createFileRoute("/login")({
   head: () =>
     pageMeta(
       "Sign in — ParkPass",
-      "Sign in with email to apply for a college parking permit.",
+      "Sign in with Google or email to apply for a college parking permit.",
     ),
   component: LoginPage,
 });
@@ -33,6 +33,23 @@ function LoginPage() {
   useEffect(() => {
     if (search.next) stashNext(search.next);
   }, [search.next]);
+
+  async function onGoogle() {
+    setError(null);
+    if (search.next) stashNext(search.next);
+    setBusy(true);
+    const result = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/continue",
+      errorCallbackURL: "/login",
+    });
+    if (result.error) {
+      const text = result.error.message ?? t.signInFail;
+      setError(textOf(lang, text));
+      void alertError(t.signInFail, textOf(lang, text));
+      setBusy(false);
+    }
+  }
 
   async function onEmail(event: FormEvent) {
     event.preventDefault();
@@ -80,6 +97,11 @@ function LoginPage() {
       <p className="kicker">{t.loginKicker}</p>
       <h1>{t.loginTitle}</h1>
       <p className="lede">{t.loginLede}</p>
+      <button type="button" className="btn btn-signal" disabled={busy} onClick={() => void onGoogle()}>
+        {busy ? <Spinner /> : null}
+        {t.signInGoogle}
+      </button>
+      <p className="muted or-line">{t.or}</p>
       <div className="tabs" role="tablist" aria-label="Email sign-in">
         <button type="button" role="tab" aria-selected={mode === "in"} className={mode === "in" ? "is-on" : ""} onClick={() => setMode("in")}>
           {t.signIn}
