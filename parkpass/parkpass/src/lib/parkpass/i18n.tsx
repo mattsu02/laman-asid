@@ -36,6 +36,31 @@ export type Copy = {
   homeKicker: string;
   homeTitle: string;
   homeLine: string;
+  heroBadge: string;
+  heroTitle: string;
+  stepApply: string;
+  stepApplyBody: string;
+  stepPay: string;
+  stepPayBody: string;
+  stepPark: string;
+  stepParkBody: string;
+  driverDesc: string;
+  vehicleDesc: string;
+  docsDesc: string;
+  fileHint: string;
+  vehicle: string;
+  daysLabel: (count: number) => string;
+  docsAll: string;
+  docsLeft: (count: number) => string;
+  payAfter: string;
+  payAfterBody: string;
+  keepNote: string;
+  draft: string;
+  holder: string;
+  from: string;
+  until: string;
+  pickDates: string;
+  docsProgress: (done: number) => string;
   applyKicker: string;
   applyTitle: string;
   applyLede: string;
@@ -276,7 +301,7 @@ export type Copy = {
 };
 
 const en: Copy = {
-  brandSub: "Campus bays",
+  brandSub: "UiTM Kampus Dengkil",
   navApply: "Apply",
   navApps: "My applications",
   navStaff: "Staff desk",
@@ -307,7 +332,32 @@ const en: Copy = {
   downloadPdf: "Download PDF",
   homeKicker: "College parking control",
   homeTitle: "UiTM Kampus Dengkil Parking Management",
-  homeLine: "Making campus parking clearer, from the application you send to the permit you keep.",
+  homeLine: "Apply for a bay at UiTM Kampus Dengkil, track your application, and keep your permit in one place.",
+  heroBadge: "Applications open for the current semester",
+  heroTitle: "Campus parking, without the paperwork maze.",
+  stepApply: "Apply",
+  stepApplyBody: "Fill in your details and upload four documents.",
+  stepPay: "Pay",
+  stepPayBody: "Once accepted, transfer the permit fee to the campus trust account.",
+  stepPark: "Park",
+  stepParkBody: "Upload your receipt and your digital permit goes live.",
+  driverDesc: "Who the permit is issued to.",
+  vehicleDesc: "The car you will park, and when.",
+  docsDesc: "Clear photos or scans.",
+  fileHint: "PDF or image, up to 10MB",
+  vehicle: "Vehicle",
+  daysLabel: (count) => `${count} day${count === 1 ? "" : "s"}`,
+  docsAll: "All documents attached.",
+  docsLeft: (count) => `${count} document${count === 1 ? "" : "s"} left to attach.`,
+  payAfter: "Payment after approval",
+  payAfterBody: "Transfer the RM amount to Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, then upload the receipt.",
+  keepNote: "Personal details and documents are deleted 30 days after a rejection, or 30 days after your rental ends.",
+  draft: "Draft",
+  holder: "Holder",
+  from: "From",
+  until: "Until",
+  pickDates: "Pick your dates",
+  docsProgress: (done) => `${done}/4 documents`,
   applyKicker: "Permit application",
   applyTitle: "Apply for a bay",
   applyLede: "Enter the dates you need the stall, from the start date through the end date.",
@@ -548,7 +598,7 @@ const en: Copy = {
 };
 
 const ms: Copy = {
-  brandSub: "Petak kampus",
+  brandSub: "UiTM Kampus Dengkil",
   navApply: "Mohon",
   navApps: "Permohonan saya",
   navStaff: "Meja staf",
@@ -579,7 +629,32 @@ const ms: Copy = {
   downloadPdf: "Muat turun PDF",
   homeKicker: "Kawalan parkir kolej",
   homeTitle: "Pengurusan Parkir UiTM Kampus Dengkil",
-  homeLine: "Menjadikan parkir kampus lebih jelas, dari permohonan yang dihantar hingga permit yang anda pegang.",
+  homeLine: "Mohon petak di UiTM Kampus Dengkil, jejak permohonan anda, dan simpan permit di satu tempat.",
+  heroBadge: "Permohonan dibuka untuk semester ini",
+  heroTitle: "Parkir kampus, tanpa susah payah borang.",
+  stepApply: "Mohon",
+  stepApplyBody: "Isi butiran anda dan muat naik empat dokumen.",
+  stepPay: "Bayar",
+  stepPayBody: "Selepas diterima, pindahkan bayaran ke akaun amanah kampus.",
+  stepPark: "Parkir",
+  stepParkBody: "Muat naik resit dan permit digital anda sedia.",
+  driverDesc: "Kepada siapa permit dikeluarkan.",
+  vehicleDesc: "Kereta yang akan diparkir, dan bila.",
+  docsDesc: "Gambar atau imbasan yang jelas.",
+  fileHint: "PDF atau gambar, sehingga 10MB",
+  vehicle: "Kenderaan",
+  daysLabel: (count) => `${count} hari`,
+  docsAll: "Semua dokumen dilampirkan.",
+  docsLeft: (count) => `${count} dokumen lagi perlu dilampirkan.`,
+  payAfter: "Bayaran selepas kelulusan",
+  payAfterBody: "Pindahkan jumlah RM ke Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, kemudian muat naik resit.",
+  keepNote: "Butiran peribadi dan dokumen dipadam 30 hari selepas ditolak, atau 30 hari selepas sewaan tamat.",
+  draft: "Draf",
+  holder: "Pemegang",
+  from: "Dari",
+  until: "Hingga",
+  pickDates: "Pilih tarikh anda",
+  docsProgress: (done) => `${done}/4 dokumen`,
   applyKicker: "Permohonan permit",
   applyTitle: "Mohon petak",
   applyLede: "Nyatakan tarikh mula hingga tarikh tamat sewaan.",

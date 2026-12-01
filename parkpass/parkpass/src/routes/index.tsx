@@ -14,14 +14,31 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { t } = useI18n();
+  const steps = [
+    { title: t.stepApply, body: t.stepApplyBody },
+    { title: t.stepPay, body: t.stepPayBody },
+    { title: t.stepPark, body: t.stepParkBody },
+  ];
   return (
     <>
-      <section className="hero">
-        <div>
-          <p className="kicker">{t.homeKicker}</p>
-          <h1 className="campus-title">{t.homeTitle}</h1>
-          <p className="lede">{t.homeLine}</p>
-        </div>
+      <section className="hero-lite" id="how">
+        <span className="hero-badge">
+          <i aria-hidden="true" />
+          {t.heroBadge}
+        </span>
+        <h1>{t.heroTitle}</h1>
+        <p className="lede">{t.homeLine}</p>
+        <ol className="how-grid">
+          {steps.map((step, index) => (
+            <li key={step.title}>
+              <span className="how-no">{index + 1}</span>
+              <div>
+                <h2>{step.title}</h2>
+                <p>{step.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
       <ApplyForm />
     </>

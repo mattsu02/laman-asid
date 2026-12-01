@@ -159,16 +159,18 @@ function SiteFooter() {
   ];
   return (
     <footer className="site-footer">
-      <ul className="foot-links">
-        {row.map((item) => (
-          <li key={item.to}>
-            <Link to={item.to} aria-current={pathname === item.to ? "page" : undefined}>
-              {item.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <p className="foot-copy">{copy.rights}</p>
+      <div className="foot-inner">
+        <p className="foot-copy">{copy.rights}</p>
+        <ul className="foot-links">
+          {row.map((item) => (
+            <li key={item.to}>
+              <Link to={item.to} aria-current={pathname === item.to ? "page" : undefined}>
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </footer>
   );
 }
