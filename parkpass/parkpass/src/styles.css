@@ -377,6 +377,9 @@
 .how-grid h2 { margin: 0; font-size: 1rem; }
 .how-grid p { margin: 0.2rem 0 0; color: var(--color-muted); font-size: 0.9rem; }
 
+.desk-head { padding-top: 1.6rem; }
+.desk-head h1 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.1rem); }
+.desk-head .kicker { margin: 0 0 0.2rem; line-height: 1.2; }
 .kicker {
   margin: 0 0 0.45rem;
   color: var(--color-signal);

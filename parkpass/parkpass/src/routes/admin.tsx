@@ -63,7 +63,7 @@ function AdminDesk() {
 
   return (
     <section className="stack">
-      <header>
+      <header className="desk-head">
         <p className="kicker">{isAdmin ? t.admin : t.viewer}</p>
         <h1>{t.staffDesk}</h1>
         {!isAdmin ? <p className="muted">{t.viewerNote}</p> : null}
@@ -89,23 +89,15 @@ function DeskDashboard({ isAdmin }: { isAdmin: boolean }) {
 
   useEffect(() => {
     let cancel = false;
-    Promise.allSettled([listStaffApplications(), listStaffZones()]).then(([appsResult, zonesResult]) => {
+    Promise.allSettled([listStaffApplications()]).then(([appsResult]) => {
       if (cancel) return;
       const apps = appsResult.status === "fulfilled" ? appsResult.value.applications : [];
-      const zones = zonesResult.status === "fulfilled" ? zonesResult.value.zones : [];
-      const slots = zones.flatMap((zone) => zone.slots);
       const next = [
         { n: apps.filter((row) => row.status === "pending").length, label: t.dashReview, tone: "indigo", tab: "applications" as Tab },
         { n: apps.filter((row) => row.paymentStatus === "pending_verification").length, label: t.dashReceipts, tone: "gold", tab: "applications" as Tab },
-        { n: apps.filter((row) => row.status === "accepted" && row.paymentStatus === "unpaid").length, label: t.dashUnpaid, tone: "gold", tab: "applications" as Tab },
-        { n: apps.filter((row) => row.status === "accepted" && row.paymentStatus === "paid").length, label: t.dashPaid, tone: "teal", tab: "applications" as Tab },
-        { n: apps.filter((row) => endingThisMonth(row.endDate, row.status)).length, label: t.dashEnding, tone: "cone", tab: "applications" as Tab },
-        ...(isAdmin
-          ? [{ n: apps.filter((row) => row.status === "accepted" && row.paymentStatus === "paid" && !row.letterPath).length, label: t.dashLetter, tone: "indigo", tab: "letters" as Tab }]
-          : []),
-        { n: slots.filter((slot) => slot.status === "available" && !slot.held).length, label: t.dashOpen, tone: "teal", tab: "zones" as Tab },
-        { n: slots.filter((slot) => slot.status === "occupied" || slot.held).length, label: t.dashUsed, tone: "indigo", tab: "zones" as Tab },
-        { n: slots.filter((slot) => slot.status === "closed").length, label: t.dashClosed, tone: "cone", tab: "zones" as Tab },
+        isAdmin
+          ? { n: apps.filter((row) => row.status === "accepted" && row.paymentStatus === "paid" && !row.letterPath).length, label: t.dashLetter, tone: "teal", tab: "letters" as Tab }
+          : { n: apps.filter((row) => endingThisMonth(row.endDate, row.status)).length, label: t.dashEnding, tone: "cone", tab: "applications" as Tab },
       ];
       setCards(next);
     });
