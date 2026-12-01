@@ -15,6 +15,7 @@ import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as ContinueRouteImport } from './routes/continue'
 import { Route as GateRouteImport } from './routes/gate'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ApiEndingNoticesRouteImport } from './routes/api/ending-notices'
 import { Route as ApplySlotIdRouteImport } from './routes/apply.$slotId'
 import { Route as ApiApprovalPackApplicationIdRouteImport } from './routes/api/approval-pack/$applicationId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -50,6 +51,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiEndingNoticesRoute = ApiEndingNoticesRouteImport.update({
+  id: '/api/ending-notices',
+  path: '/api/ending-notices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApplySlotIdRoute = ApplySlotIdRouteImport.update({
   id: '/apply/$slotId',
   path: '/apply/$slotId',
@@ -79,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/continue': typeof ContinueRoute
   '/gate': typeof GateRoute
   '/login': typeof LoginRoute
+  '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/continue': typeof ContinueRoute
   '/gate': typeof GateRoute
   '/login': typeof LoginRoute
+  '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/continue': typeof ContinueRoute
   '/gate': typeof GateRoute
   '/login': typeof LoginRoute
+  '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/continue'
     | '/gate'
     | '/login'
+    | '/api/ending-notices'
     | '/apply/$slotId'
     | '/api/approval-pack/$applicationId'
     | '/api/auth/$'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/continue'
     | '/gate'
     | '/login'
+    | '/api/ending-notices'
     | '/apply/$slotId'
     | '/api/approval-pack/$applicationId'
     | '/api/auth/$'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/continue'
     | '/gate'
     | '/login'
+    | '/api/ending-notices'
     | '/apply/$slotId'
     | '/api/approval-pack/$applicationId'
     | '/api/auth/$'
@@ -155,6 +167,7 @@ export interface RootRouteChildren {
   ContinueRoute: typeof ContinueRoute
   GateRoute: typeof GateRoute
   LoginRoute: typeof LoginRoute
+  ApiEndingNoticesRoute: typeof ApiEndingNoticesRoute
   ApplySlotIdRoute: typeof ApplySlotIdRoute
   ApiApprovalPackApplicationIdRoute: typeof ApiApprovalPackApplicationIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ending-notices': {
+      id: '/api/ending-notices'
+      path: '/api/ending-notices'
+      fullPath: '/api/ending-notices'
+      preLoaderRoute: typeof ApiEndingNoticesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/apply/$slotId': {
       id: '/apply/$slotId'
       path: '/apply/$slotId'
@@ -243,6 +263,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContinueRoute: ContinueRoute,
   GateRoute: GateRoute,
   LoginRoute: LoginRoute,
+  ApiEndingNoticesRoute: ApiEndingNoticesRoute,
   ApplySlotIdRoute: ApplySlotIdRoute,
   ApiApprovalPackApplicationIdRoute: ApiApprovalPackApplicationIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

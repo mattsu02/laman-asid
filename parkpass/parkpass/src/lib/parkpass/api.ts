@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getSql, type Sql } from "@/lib/db";
+import { mailForReview, sendApplicantMail, type MailApplication } from "@/lib/parkpass/mail.server";
 import { authMiddleware } from "@/lib/auth/middleware";
 import {
   amountSchema,
@@ -638,7 +639,7 @@ export const reviewApplication = createServerFn({ method: "POST" })
     return { applicationId: body.applicationId, action, amount, letterPath, slotId };
   })
   .middleware([authMiddleware])
-  .handler(async ({ context, data }): Promise<{ ok: true } | { ok: false; message: string }> => {
+  .handler(async ({ context, data }): Promise<{ ok: true; mailWarning?: string } | { ok: false; message: string }> => {
     const sql = await getSql();
     try {
       await requireAdmin(sql, context.userId);
@@ -652,12 +653,68 @@ export const reviewApplication = createServerFn({ method: "POST" })
           ${data.slotId}
         )
       `;
+      if (data.action === "accept" || data.action === "reject" || data.action === "mark_paid") {
+        let mailWarning: string | null = null;
+        try {
+          mailWarning = await notifyApplicant(sql, data.applicationId, data.action);
+        } catch (err) {
+          console.error("applicant mail failed", err instanceof Error ? err.message : err);
+          mailWarning = "The update was saved, but the email could not be sent.";
+        }
+        return mailWarning ? { ok: true, mailWarning } : { ok: true };
+      }
       return { ok: true };
     } catch (err) {
       const message = err instanceof Error && err.message === "Forbidden" ? "Forbidden" : parkpassMessage(err);
       return { ok: false, message };
     }
   });
+
+async function notifyApplicant(sql: Sql, applicationId: string, action: "accept" | "reject" | "mark_paid"): Promise<string | null> {
+  const rows = await sql<{
+    email: string | null;
+    full_name: string | null;
+    vehicle_plate: string | null;
+    start_date: string | null;
+    end_date: string | null;
+    payment_amount: string | null;
+    payment_status: string | null;
+    zone_name: string | null;
+    slot_code: string | null;
+  }>`
+    select
+      u.email,
+      a.full_name,
+      a.vehicle_plate,
+      a.start_date::text as start_date,
+      a.end_date::text as end_date,
+      a.payment_amount::text as payment_amount,
+      a.payment_status,
+      z.name as zone_name,
+      s.code as slot_code
+    from applications a
+    join "user" u on u.id = a.user_id
+    left join slots s on s.id = a.slot_id
+    left join zones z on z.id = s.zone_id
+    where a.id = ${applicationId}
+  `;
+  const row = rows[0];
+  if (!row) return "The update was saved, but the applicant could not be emailed.";
+  const mailRow: MailApplication = {
+    email: row.email,
+    fullName: row.full_name,
+    vehiclePlate: row.vehicle_plate,
+    startDate: row.start_date,
+    endDate: row.end_date,
+    paymentAmount: row.payment_amount,
+    paymentStatus: row.payment_status,
+    zoneName: row.zone_name,
+    slotCode: row.slot_code,
+  };
+  const message = mailForReview(action, mailRow);
+  if (!message) return null;
+  return sendApplicantMail(row.email ?? "", message.subject, message.text);
+}
 
 export const listStaffZones = createServerFn({ method: "GET" })
   .middleware([authMiddleware])

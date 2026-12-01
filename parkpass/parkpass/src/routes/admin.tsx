@@ -620,7 +620,12 @@ function ReviewCard({
       attach_letter: "Approval letter uploaded",
       assign_slot: "Parking bay assigned",
     };
-    void alertSuccess(done[action]);
+    const mailed = action === "accept" || action === "reject" || action === "mark_paid";
+    if (result.mailWarning) {
+      void alertError("Saved, but the email was not sent", result.mailWarning);
+    } else {
+      void alertSuccess(done[action], mailed ? "The applicant was emailed." : undefined);
+    }
     onChange();
   }
 
