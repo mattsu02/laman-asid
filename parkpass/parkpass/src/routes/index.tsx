@@ -20,7 +20,6 @@ function Home() {
         <div>
           <p className="kicker">{t.homeKicker}</p>
           <h1 className="campus-title">{t.homeTitle}</h1>
-          <p className="lede">{t.homeLede}</p>
         </div>
       </section>
       <ApplyForm />
