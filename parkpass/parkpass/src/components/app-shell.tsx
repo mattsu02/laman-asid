@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useRouterState } from "@tanstack/react-router";
+import { footerCopy } from "@/lib/parkpass/footer-copy";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState, type AppUser } from "@/lib/auth/use-current-user";
 import { bootstrapMe } from "@/lib/parkpass/api";
@@ -142,8 +143,33 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="page">{children}</main>
-      <p className="site-foot">{t.foot}</p>
+      <SiteFooter />
     </div>
+  );
+}
+
+function SiteFooter() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { lang } = useI18n();
+  const copy = footerCopy(lang);
+  const row = [
+    { to: "/faq" as const, label: copy.faqLink },
+    { to: "/privacy" as const, label: copy.privacyLink },
+    { to: "/terms" as const, label: copy.termsLink },
+  ];
+  return (
+    <footer className="site-footer">
+      <ul className="foot-links">
+        {row.map((item) => (
+          <li key={item.to}>
+            <Link to={item.to} aria-current={pathname === item.to ? "page" : undefined}>
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className="foot-copy">{copy.rights}</p>
+    </footer>
   );
 }
 

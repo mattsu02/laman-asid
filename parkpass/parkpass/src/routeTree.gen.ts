@@ -13,8 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as ContinueRouteImport } from './routes/continue'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as GateRouteImport } from './routes/gate'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiEndingNoticesRouteImport } from './routes/api/ending-notices'
 import { Route as ApplySlotIdRouteImport } from './routes/apply.$slotId'
 import { Route as ApiApprovalPackApplicationIdRouteImport } from './routes/api/approval-pack/$applicationId'
@@ -41,6 +44,11 @@ const ContinueRoute = ContinueRouteImport.update({
   path: '/continue',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GateRoute = GateRouteImport.update({
   id: '/gate',
   path: '/gate',
@@ -49,6 +57,16 @@ const GateRoute = GateRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiEndingNoticesRoute = ApiEndingNoticesRouteImport.update({
@@ -83,8 +101,11 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/applications': typeof ApplicationsRoute
   '/continue': typeof ContinueRoute
+  '/faq': typeof FaqRoute
   '/gate': typeof GateRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
@@ -96,8 +117,11 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/applications': typeof ApplicationsRoute
   '/continue': typeof ContinueRoute
+  '/faq': typeof FaqRoute
   '/gate': typeof GateRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
@@ -110,8 +134,11 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/applications': typeof ApplicationsRoute
   '/continue': typeof ContinueRoute
+  '/faq': typeof FaqRoute
   '/gate': typeof GateRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
@@ -125,8 +152,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/applications'
     | '/continue'
+    | '/faq'
     | '/gate'
     | '/login'
+    | '/privacy'
+    | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
     | '/api/approval-pack/$applicationId'
@@ -138,8 +168,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/applications'
     | '/continue'
+    | '/faq'
     | '/gate'
     | '/login'
+    | '/privacy'
+    | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
     | '/api/approval-pack/$applicationId'
@@ -151,8 +184,11 @@ export interface FileRouteTypes {
     | '/admin'
     | '/applications'
     | '/continue'
+    | '/faq'
     | '/gate'
     | '/login'
+    | '/privacy'
+    | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
     | '/api/approval-pack/$applicationId'
@@ -165,8 +201,11 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   ApplicationsRoute: typeof ApplicationsRoute
   ContinueRoute: typeof ContinueRoute
+  FaqRoute: typeof FaqRoute
   GateRoute: typeof GateRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
   ApiEndingNoticesRoute: typeof ApiEndingNoticesRoute
   ApplySlotIdRoute: typeof ApplySlotIdRoute
   ApiApprovalPackApplicationIdRoute: typeof ApiApprovalPackApplicationIdRoute
@@ -204,6 +243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContinueRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gate': {
       id: '/gate'
       path: '/gate'
@@ -216,6 +262,20 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/ending-notices': {
@@ -261,8 +321,11 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   ApplicationsRoute: ApplicationsRoute,
   ContinueRoute: ContinueRoute,
+  FaqRoute: FaqRoute,
   GateRoute: GateRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
   ApiEndingNoticesRoute: ApiEndingNoticesRoute,
   ApplySlotIdRoute: ApplySlotIdRoute,
   ApiApprovalPackApplicationIdRoute: ApiApprovalPackApplicationIdRoute,
