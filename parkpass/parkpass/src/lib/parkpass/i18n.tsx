@@ -35,6 +35,10 @@ export type Copy = {
   downloadPdf: string;
   homeKicker: string;
   homeTitle: string;
+  homeSign: string;
+  homeMarkA: string;
+  homeMarkB: string;
+  homeMarkC: string;
   applyKicker: string;
   applyTitle: string;
   applyLede: string;
@@ -305,6 +309,10 @@ const en: Copy = {
   downloadPdf: "Download PDF",
   homeKicker: "College parking control",
   homeTitle: "UiTM Kampus Dengkil Parking Management",
+  homeSign: "Apply once. Staff mark the bay.",
+  homeMarkA: "Dahlia",
+  homeMarkB: "Tualang",
+  homeMarkC: "RM80 / 30 days",
   applyKicker: "Permit application",
   applyTitle: "Apply for a bay",
   applyLede: "Staff assign the parking spot. Tell them the dates you need the stall, from the start date through the end date.",
@@ -575,6 +583,10 @@ const ms: Copy = {
   downloadPdf: "Muat turun PDF",
   homeKicker: "Kawalan parkir kolej",
   homeTitle: "Pengurusan Parkir UiTM Kampus Dengkil",
+  homeSign: "Mohon sekali. Staf tanda petak.",
+  homeMarkA: "Dahlia",
+  homeMarkB: "Tualang",
+  homeMarkC: "RM80 / 30 hari",
   applyKicker: "Permohonan permit",
   applyTitle: "Mohon petak",
   applyLede: "Staf yang menetapkan petak parkir. Nyatakan tarikh mula hingga tarikh tamat sewaan.",

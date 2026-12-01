@@ -20,6 +20,17 @@ function Home() {
         <div>
           <p className="kicker">{t.homeKicker}</p>
           <h1 className="campus-title">{t.homeTitle}</h1>
+          <div className="lane-sign">
+            <span className="lane-sign-mark" aria-hidden="true">PL</span>
+            <div>
+              <p className="lane-sign-line">{t.homeSign}</p>
+              <ul className="lane-pips">
+                <li>{t.homeMarkA}</li>
+                <li>{t.homeMarkB}</li>
+                <li>{t.homeMarkC}</li>
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
       <ApplyForm />
