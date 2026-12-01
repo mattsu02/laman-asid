@@ -103,6 +103,8 @@ export type Copy = {
   bank: string;
   accountName: string;
   accountNumber: string;
+  copy: string;
+  copied: string;
   amountLater: string;
   transferThen: string;
   receipt: string;
@@ -373,6 +375,8 @@ const en: Copy = {
   bank: "Bank",
   accountName: "Account name",
   accountNumber: "Account number",
+  copy: "Copy",
+  copied: "Copied",
   amountLater: "Amount not set yet. You can upload a receipt once the amount is ready.",
   transferThen: "Transfer the amount above, then upload the receipt.",
   receipt: "Payment receipt",
@@ -643,6 +647,8 @@ const ms: Copy = {
   bank: "Bank",
   accountName: "Nama akaun",
   accountNumber: "Nombor akaun",
+  copy: "Salin",
+  copied: "Disalin",
   amountLater: "Jumlah belum ditetapkan. Anda boleh muat naik resit selepas jumlah sedia.",
   transferThen: "Pindahkan jumlah di atas, kemudian muat naik resit.",
   receipt: "Resit bayaran",

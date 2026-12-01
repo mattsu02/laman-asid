@@ -153,7 +153,23 @@ function ApplicationCard({
   const [receipt, setReceipt] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
   const canPay = row.paymentAmount !== null && row.paymentStatus !== "paid";
+
+  async function copyAccount() {
+    try {
+      await navigator.clipboard.writeText("12261010006588");
+    } catch {
+      const field = document.createElement("textarea");
+      field.value = "12261010006588";
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand("copy");
+      field.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  }
 
   async function submitReceipt() {
     if (!receipt) {
@@ -227,7 +243,15 @@ function ApplicationCard({
             <p className="kicker">{t.payInto}</p>
             <p><span className="pay-label">{t.bank}</span> Bank Islam Malaysia Berhad</p>
             <p><span className="pay-label">{t.accountName}</span> Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil</p>
-            <p><span className="pay-label">{t.accountNumber}</span> <strong className="acct-no">12261010006588</strong></p>
+            <p className="acct-row">
+              <span>
+                <span className="pay-label">{t.accountNumber}</span>
+                <strong className="acct-no">12261010006588</strong>
+              </span>
+              <button type="button" className="btn btn-ghost" onClick={() => void copyAccount()}>
+                {copied ? t.copied : t.copy}
+              </button>
+            </p>
           </div>
           {row.paymentStatus !== "paid" ? (
             <div className="stack">
