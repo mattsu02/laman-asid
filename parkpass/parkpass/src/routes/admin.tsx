@@ -68,6 +68,7 @@ function AdminDesk() {
         <h1>{t.staffDesk}</h1>
         {!isAdmin ? <p className="muted">{t.viewerNote}</p> : null}
       </header>
+      <DeskDashboard isAdmin={isAdmin} />
       <nav className="tabs" aria-label="Staff sections">
         <TabLink tab="applications" current={tab}>{t.tabApplications}</TabLink>
         {isAdmin ? <TabLink tab="letters" current={tab}>{t.tabLetters}</TabLink> : null}
@@ -79,6 +80,51 @@ function AdminDesk() {
       {tab === "letters" && isAdmin ? <LettersPanel /> : null}
       {tab === "users" && isAdmin ? <UsersPanel /> : null}
     </section>
+  );
+}
+
+function DeskDashboard({ isAdmin }: { isAdmin: boolean }) {
+  const { t } = useI18n();
+  const [cards, setCards] = useState<{ n: number; label: string; tone: string; tab: Tab }[] | null>(null);
+
+  useEffect(() => {
+    let cancel = false;
+    Promise.allSettled([listStaffApplications(), listStaffZones()]).then(([appsResult, zonesResult]) => {
+      if (cancel) return;
+      const apps = appsResult.status === "fulfilled" ? appsResult.value.applications : [];
+      const zones = zonesResult.status === "fulfilled" ? zonesResult.value.zones : [];
+      const slots = zones.flatMap((zone) => zone.slots);
+      const next = [
+        { n: apps.filter((row) => row.status === "pending").length, label: t.dashReview, tone: "indigo", tab: "applications" as Tab },
+        { n: apps.filter((row) => row.paymentStatus === "pending_verification").length, label: t.dashReceipts, tone: "gold", tab: "applications" as Tab },
+        { n: apps.filter((row) => row.status === "accepted" && row.paymentStatus === "unpaid").length, label: t.dashUnpaid, tone: "gold", tab: "applications" as Tab },
+        { n: apps.filter((row) => row.status === "accepted" && row.paymentStatus === "paid").length, label: t.dashPaid, tone: "teal", tab: "applications" as Tab },
+        { n: apps.filter((row) => endingThisMonth(row.endDate, row.status)).length, label: t.dashEnding, tone: "cone", tab: "applications" as Tab },
+        ...(isAdmin
+          ? [{ n: apps.filter((row) => row.status === "accepted" && row.paymentStatus === "paid" && !row.letterPath).length, label: t.dashLetter, tone: "indigo", tab: "letters" as Tab }]
+          : []),
+        { n: slots.filter((slot) => slot.status === "available" && !slot.held).length, label: t.dashOpen, tone: "teal", tab: "zones" as Tab },
+        { n: slots.filter((slot) => slot.status === "occupied" || slot.held).length, label: t.dashUsed, tone: "indigo", tab: "zones" as Tab },
+        { n: slots.filter((slot) => slot.status === "closed").length, label: t.dashClosed, tone: "cone", tab: "zones" as Tab },
+      ];
+      setCards(next);
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [isAdmin, t]);
+
+  if (!cards) return <LoadingBlock label={t.loadingApps} />;
+
+  return (
+    <div className="dash-grid">
+      {cards.map((card) => (
+        <Link key={card.label} to="/admin" search={{ tab: card.tab }} className={`dash-card ${card.tone}`}>
+          <strong>{card.n}</strong>
+          <span>{card.label}</span>
+        </Link>
+      ))}
+    </div>
   );
 }
 

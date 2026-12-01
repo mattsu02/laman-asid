@@ -162,6 +162,15 @@ export type Copy = {
   bay: string;
   ends: string;
   staffDesk: string;
+  dashReview: string;
+  dashReceipts: string;
+  dashUnpaid: string;
+  dashPaid: string;
+  dashEnding: string;
+  dashLetter: string;
+  dashOpen: string;
+  dashUsed: string;
+  dashClosed: string;
   viewerNote: string;
   tabApplications: string;
   tabLetters: string;
@@ -462,6 +471,15 @@ const en: Copy = {
   bay: "Bay",
   ends: "Ends",
   staffDesk: "Staff desk",
+  dashReview: "Waiting for a decision",
+  dashReceipts: "Receipts to check",
+  dashUnpaid: "Accepted, not paid yet",
+  dashPaid: "Paid",
+  dashEnding: "Ending this month",
+  dashLetter: "Paid, letter not sent",
+  dashOpen: "Bays open",
+  dashUsed: "Bays in use",
+  dashClosed: "Bays closed",
   viewerNote: "You can read applications, documents, and letters. Nothing here can be changed.",
   tabApplications: "Applications",
   tabLetters: "Approval letter generation",
@@ -762,6 +780,15 @@ const ms: Copy = {
   bay: "Petak",
   ends: "Tamat",
   staffDesk: "Meja staf",
+  dashReview: "Menunggu keputusan",
+  dashReceipts: "Resit untuk disemak",
+  dashUnpaid: "Diterima, belum bayar",
+  dashPaid: "Sudah bayar",
+  dashEnding: "Tamat bulan ini",
+  dashLetter: "Sudah bayar, surat belum dihantar",
+  dashOpen: "Petak kosong",
+  dashUsed: "Petak digunakan",
+  dashClosed: "Petak ditutup",
   viewerNote: "Anda boleh baca permohonan, dokumen, dan surat. Tiada apa yang boleh diubah.",
   tabApplications: "Permohonan",
   tabLetters: "Jana surat kelulusan",

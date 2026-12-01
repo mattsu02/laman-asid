@@ -1160,7 +1160,35 @@
   color: var(--color-muted);
 }
 
-.history-fold { margin-top: 0.35rem; }
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.7rem;
+}
+.dash-card {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  min-height: 5.4rem;
+  padding: 0.9rem 1rem;
+  background: white;
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  border-top-width: 4px;
+  text-decoration: none;
+  color: inherit;
+}
+.dash-card strong {
+  font-size: 1.85rem;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.dash-card span { color: var(--color-muted); font-size: 0.84rem; line-height: 1.3; }
+.dash-card.indigo { border-top-color: #3b4fd4; }
+.dash-card.gold { border-top-color: #e3a008; }
+.dash-card.teal { border-top-color: #0f9f9a; }
+.dash-card.cone { border-top-color: #d14343; }
+.dash-card:hover { border-color: var(--color-chalk); }
 .history-fold summary {
   display: flex;
   align-items: center;
@@ -1360,7 +1388,8 @@ html[data-theme="dark"] .ticket,
 html[data-theme="dark"] .panel,
 html[data-theme="dark"] .app-card,
 html[data-theme="dark"] .zone-card,
-html[data-theme="dark"] .empty {
+html[data-theme="dark"] .empty,
+html[data-theme="dark"] .dash-card {
   background: #1a1e2a;
   color: #f3f5fb;
   border-color: #343a4d;
