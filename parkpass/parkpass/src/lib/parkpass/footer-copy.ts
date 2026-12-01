@@ -22,7 +22,7 @@ const en: FooterCopy = {
   faqLink: "Frequently asked questions",
   privacyLink: "Security and privacy",
   termsLink: "Terms and conditions",
-  rights: "© 2026 UiTM Kampus Dengkil. ParkPass.",
+  rights: "© 2026 mattsu",
   faq: {
     title: "Frequently asked questions",
     lede: "Short answers for applying, paying, and keeping a campus parking permit.",
@@ -103,7 +103,7 @@ const ms: FooterCopy = {
   faqLink: "Soalan lazim",
   privacyLink: "Keselamatan dan privasi",
   termsLink: "Terma dan syarat",
-  rights: "© 2026 UiTM Kampus Dengkil. ParkPass.",
+  rights: "© 2026 mattsu",
   faq: {
     title: "Soalan lazim",
     lede: "Jawapan ringkas untuk memohon, membayar, dan menyimpan permit parkir kampus.",
