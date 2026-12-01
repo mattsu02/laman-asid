@@ -85,6 +85,7 @@ export type MyApplication = {
   roadTaxPath: string | null;
   icPath: string | null;
   createdAt: string;
+  purgedAt: string | null;
   events: AppEvent[];
 };
 
@@ -214,6 +215,7 @@ type AppRow = {
   road_tax_path: string | null;
   ic_path: string | null;
   created_at: string;
+  purged_at: string | null;
   applicant_email?: string | null;
   applicant_name?: string | null;
   events?: unknown;
@@ -274,6 +276,7 @@ function mapApplication(row: AppRow): MyApplication {
     roadTaxPath: row.road_tax_path,
     icPath: row.ic_path,
     createdAt: row.created_at,
+    purgedAt: row.purged_at,
     events: asEvents(row.events),
   };
 }
@@ -363,6 +366,7 @@ export const listMyApplications = createServerFn({ method: "GET" })
         a.road_tax_path,
         a.ic_path,
         to_char(a.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as created_at,
+        to_char(a.purged_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as purged_at,
         coalesce((
           select json_agg(json_build_object(
             'action', e.action,
@@ -507,6 +511,7 @@ export const listStaffApplications = createServerFn({ method: "GET" })
         a.road_tax_path,
         a.ic_path,
         to_char(a.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as created_at,
+        to_char(a.purged_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as purged_at,
         coalesce((
           select json_agg(json_build_object(
             'action', e.action,

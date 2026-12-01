@@ -660,6 +660,7 @@ function ReviewCard({
         </div>
         <span className={row.status === "rejected" || row.status === "ended" ? "stamp stamp-cone" : "stamp"}>{statusText(row.status, t)}</span>
       </div>
+      {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
       {endingThisMonth(row.endDate, row.status) ? <p className="notice">{t.endingNotice}</p> : null}
       <dl className="facts">
         <div><dt>{t.email}</dt><dd>{row.applicantEmail}</dd></div>

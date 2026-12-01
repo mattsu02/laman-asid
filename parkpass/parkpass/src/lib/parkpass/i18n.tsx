@@ -255,6 +255,8 @@ export type Copy = {
   evPaid: string;
   evLetter: string;
   evEnded: string;
+  evPurged: string;
+  purgedNotice: string;
   months: string[];
   guideLangTitle: string;
   guideLangText: string;
@@ -308,7 +310,7 @@ const en: Copy = {
   applyKicker: "Permit application",
   applyTitle: "Apply for a bay",
   applyLede: "Staff assign the parking spot. Tell them the dates you need the stall, from the start date through the end date.",
-  applyNote: "Documents must be a PDF or image, 10MB or smaller. If the permit is accepted, transfer the RM amount to Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil (Bank Islam 12261010006588) and upload the receipt.",
+  applyNote: "Documents must be a PDF or image, 10MB or smaller. If the permit is accepted, transfer the RM amount to Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil (Bank Islam 12261010006588) and upload the receipt. Personal details and uploaded documents are deleted 30 days after a rejection, or 30 days after the rental ends.",
   signInToKeep: "Sign in to submit. Your details stay on this page until you do.",
   driver: "Driver",
   fullName: "Full name",
@@ -524,6 +526,8 @@ const en: Copy = {
   evPaid: "Payment marked paid",
   evLetter: "Approval letter uploaded",
   evEnded: "Permit ended",
+  evPurged: "Personal details removed",
+  purgedNotice: "Personal details and uploaded documents were deleted 30 days after this application closed. The sign-in account is kept.",
   months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   guideLangTitle: "Switch the language",
   guideLangText: "Use EN or BM at the top of ParkPass. The name ParkPass stays the same in both languages. Open How to apply again after you switch, and this guide follows that language.",
@@ -577,7 +581,7 @@ const ms: Copy = {
   applyKicker: "Permohonan permit",
   applyTitle: "Mohon petak",
   applyLede: "Staf yang menetapkan petak parkir. Nyatakan tarikh mula hingga tarikh tamat sewaan.",
-  applyNote: "Dokumen mestilah PDF atau gambar, 10MB atau lebih kecil. Jika permit diterima, pindahkan jumlah RM ke Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil (Bank Islam 12261010006588) dan muat naik resit.",
+  applyNote: "Dokumen mestilah PDF atau gambar, 10MB atau lebih kecil. Jika permit diterima, pindahkan jumlah RM ke Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil (Bank Islam 12261010006588) dan muat naik resit. Butiran peribadi dan dokumen yang dimuat naik dipadam 30 hari selepas ditolak, atau 30 hari selepas sewaan tamat.",
   signInToKeep: "Log masuk untuk hantar. Butiran anda kekal di halaman ini sehingga anda log masuk.",
   driver: "Pemandu",
   fullName: "Nama penuh",
@@ -793,6 +797,8 @@ const ms: Copy = {
   evPaid: "Bayaran disahkan",
   evLetter: "Surat kelulusan dimuat naik",
   evEnded: "Permit tamat",
+  evPurged: "Butiran peribadi dipadam",
+  purgedNotice: "Butiran peribadi dan dokumen yang dimuat naik telah dipadam 30 hari selepas permohonan ini ditutup. Akaun log masuk dikekalkan.",
   months: ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogos", "Sep", "Okt", "Nov", "Dis"],
   guideLangTitle: "Tukar bahasa",
   guideLangText: "Guna butang EN atau BM di bahagian atas ParkPass. Nama ParkPass kekal sama dalam kedua-dua bahasa. Buka Cara memohon semula selepas bertukar, dan panduan ini ikut bahasa itu.",
@@ -880,6 +886,7 @@ export function eventText(action: string, t: Copy): string {
   if (action === "marked_paid") return t.evPaid;
   if (action === "letter_uploaded") return t.evLetter;
   if (action === "ended") return t.evEnded;
+  if (action === "purged") return t.evPurged;
   return action;
 }
 

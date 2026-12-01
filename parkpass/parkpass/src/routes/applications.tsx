@@ -195,6 +195,7 @@ function ApplicationCard({
         </h3>
         <span className={row.status === "rejected" || row.status === "ended" ? "stamp stamp-cone" : "stamp"}>{statusText(row.status, t)}</span>
       </div>
+      {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
       <PermitHistory events={row.events} />
       <p className="meta-line">
         {row.vehiclePlate} · {row.vehicleModel} · {row.vehicleColor}
