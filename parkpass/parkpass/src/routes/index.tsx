@@ -23,7 +23,7 @@ function Home() {
     <>
       <section className="hero-lite" id="how">
         <div className="hero-photo">
-          <img src="/campus-dengkil.png" alt="" className="hero-photo-img" />
+          <img src="/campus-dengkil.jpg" alt="" className="hero-photo-img" />
           <span className="hero-badge">
             <i aria-hidden="true" />
             {t.heroBadge}
