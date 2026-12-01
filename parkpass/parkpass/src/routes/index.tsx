@@ -24,10 +24,6 @@ function Home() {
       <section className="hero-lite" id="how">
         <div className="hero-photo">
           <img src="/campus-dengkil.jpg" alt="" className="hero-photo-img" />
-          <span className="hero-badge">
-            <i aria-hidden="true" />
-            {t.heroBadge}
-          </span>
           <h1>{t.heroTitle}</h1>
           <p className="lede">{t.homeLine}</p>
         </div>
