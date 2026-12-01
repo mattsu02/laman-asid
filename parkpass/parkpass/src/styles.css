@@ -31,7 +31,11 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background: var(--color-asphalt);
+    background:
+      radial-gradient(ellipse 48% 28% at 0% 0%, rgba(59, 79, 212, 0.16), transparent 58%),
+      radial-gradient(ellipse 42% 26% at 100% 0%, rgba(227, 160, 8, 0.2), transparent 52%),
+      radial-gradient(ellipse 36% 24% at 90% 38%, rgba(15, 159, 154, 0.12), transparent 55%),
+      #f4f6fb;
     color: var(--color-chalk);
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -78,6 +82,15 @@
   position: sticky;
   top: 0;
   z-index: 20;
+}
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #3b4fd4 0 34%, #e3a008 34% 67%, #0f9f9a 67% 100%);
 }
 
 .brand {
@@ -216,11 +229,11 @@
   align-items: center;
   gap: 0.45rem;
   width: fit-content;
-  border: 1px solid var(--color-line);
-  background: white;
+  border: 1px solid #c9d0ff;
+  background: #eef1ff;
   border-radius: 999px;
   padding: 0.25rem 0.75rem;
-  color: var(--color-muted);
+  color: #2a3cb8;
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -278,6 +291,12 @@
   font-weight: 650;
 }
 
+.how-grid li:nth-child(1) { background: #eef1ff; border-color: #c9d0ff; }
+.how-grid li:nth-child(2) { background: #fff6d6; border-color: #f0d98a; }
+.how-grid li:nth-child(3) { background: #e5f8f6; border-color: #b7e6e1; }
+.how-grid li:nth-child(1) .how-no { background: #3b4fd4; color: white; }
+.how-grid li:nth-child(2) .how-no { background: #e3a008; color: #1c2434; }
+.how-grid li:nth-child(3) .how-no { background: #0f9f9a; color: white; }
 .how-grid h2 { margin: 0; font-size: 1rem; }
 .how-grid p { margin: 0.2rem 0 0; color: var(--color-muted); font-size: 0.9rem; }
 
@@ -479,6 +498,9 @@
   padding: 1.25rem 1.2rem 1.3rem;
   box-shadow: none;
 }
+.app-card { border-top: 4px solid #3b4fd4; }
+.zone-card { border-top: 4px solid #0f9f9a; }
+.panel { border-top: 4px solid #e3a008; }
 
 .ticket { max-width: none; margin-bottom: 0; }
 .ticket h2 { margin: 0; font-size: clamp(1.5rem, 3vw, 1.9rem); letter-spacing: -0.03em; }
@@ -732,6 +754,11 @@
   line-height: 1;
 }
 
+.step:nth-of-type(1) { background: linear-gradient(180deg, #eef1ff, #fff 48%); border-color: #c9d0ff; }
+.step:nth-of-type(2) { background: linear-gradient(180deg, #fff6d6, #fff 48%); border-color: #f0d98a; }
+.step:nth-of-type(3) { background: linear-gradient(180deg, #e5f8f6, #fff 48%); border-color: #b7e6e1; }
+.step:nth-of-type(2) .step-no { background: #e3a008; color: #1c2434; }
+.step:nth-of-type(3) .step-no { background: #0f9f9a; }
 .step-copy { display: grid; gap: 0.1rem; }
 .step-copy p { margin: 0; color: var(--color-muted); font-size: 0.9rem; font-weight: 400; letter-spacing: 0; }
 
@@ -762,6 +789,9 @@
   display: grid;
   gap: 0.45rem;
 }
+.apply-side > .side-card:nth-child(2) { background: #fff8e4; border-color: #f0d98a; }
+.apply-side > .side-card:nth-child(3) { background: #e7f7f5; border-color: #b7e6e1; }
+.signin-note { background: #eef1ff; color: #24306e; }
 .side-card h3 { margin: 0; font-size: 0.95rem; letter-spacing: 0; }
 .side-card p { margin: 0; color: var(--color-muted); }
 .acct-chip {
