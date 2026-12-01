@@ -209,7 +209,7 @@ function ApplicationCard({
               ? t.bayReserved
               : t.bayNone}
         </h3>
-        <span className={row.status === "rejected" || row.status === "ended" ? "stamp stamp-cone" : "stamp"}>{statusText(row.status, t)}</span>
+        <span className={`stamp stamp-${row.status}`}>{statusText(row.status, t)}</span>
       </div>
       {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
       <PermitHistory events={row.events} />

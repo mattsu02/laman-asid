@@ -969,7 +969,10 @@
   flex: none;
 }
 
-.stamp-cone { border-color: var(--color-cone); color: var(--color-cone); }
+.stamp-pending { border-color: #e3a008; color: #8a5a00; background: #fff6d6; }
+.stamp-accepted { border-color: #0f9f9a; color: #0b6e6a; background: #e5f8f6; }
+.stamp-rejected { border-color: #d14343; color: #b42318; background: #fde8e6; }
+.stamp-ended { border-color: #6b7280; color: #4b5563; background: #f3f4f6; }
 
 .file-row {
   display: flex;
@@ -1435,3 +1438,7 @@ html[data-theme="dark"] .drop-mark {
   color: #f3f5fb;
 }
 html[data-theme="dark"] .btn-signal { color: white; }
+html[data-theme="dark"] .stamp-pending { color: #f5d76e; background: #3a3014; border-color: #e3a008; }
+html[data-theme="dark"] .stamp-accepted { color: #8eefe8; background: #123330; border-color: #0f9f9a; }
+html[data-theme="dark"] .stamp-rejected { color: #ffb4a8; background: #3a1c1c; border-color: #d14343; }
+html[data-theme="dark"] .stamp-ended { color: #d5dae6; background: #242838; border-color: #8b93a7; }

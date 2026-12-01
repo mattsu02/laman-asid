@@ -504,7 +504,7 @@ function LetterRow({ row }: { row: StaffApplication }) {
           <p className="kicker">{row.slotCode ? `${row.zoneName} · ${row.slotCode}` : t.bayNone}</p>
           <h3>{row.fullName}</h3>
         </div>
-        <span className={row.status === "rejected" ? "stamp stamp-cone" : "stamp"}>{statusText(row.status, t)}</span>
+        <span className={`stamp stamp-${row.status}`}>{statusText(row.status, t)}</span>
       </div>
       <p className="meta-line">
         {row.vehiclePlate} · {uiDate(row.startDate, t)} {t.to} {uiDate(row.endDate, t)} · {uiRm(row.paymentAmount, t)}
@@ -696,7 +696,7 @@ function ReviewCard({
           <p className="kicker">{row.slotCode ? `${row.zoneName} · ${row.slotCode}` : t.bayNone}</p>
           <h3>{row.fullName}</h3>
         </div>
-        <span className={row.status === "rejected" || row.status === "ended" ? "stamp stamp-cone" : "stamp"}>{statusText(row.status, t)}</span>
+        <span className={`stamp stamp-${row.status}`}>{statusText(row.status, t)}</span>
       </div>
       {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
       {endingThisMonth(row.endDate, row.status) ? <p className="notice">{t.endingNotice}</p> : null}
