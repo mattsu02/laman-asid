@@ -135,6 +135,7 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
         </nav>
         <div className="account">
+          <ThemeSwitch />
           <div className="lang-switch" role="group" aria-label={t.language}>
             <button type="button" className={lang === "en" ? "is-on" : ""} onClick={() => setLang("en")}>EN</button>
             <button type="button" className={lang === "ms" ? "is-on" : ""} onClick={() => setLang("ms")}>BM</button>
@@ -145,6 +146,32 @@ export function Shell({ children }: { children: ReactNode }) {
       <main className="page">{children}</main>
       <SiteFooter />
     </div>
+  );
+}
+
+function ThemeSwitch() {
+  const { t } = useI18n();
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  useEffect(() => {
+    const saved = localStorage.getItem("parkpass-theme") === "dark" ? "dark" : "light";
+    setTheme(saved);
+    document.documentElement.dataset.theme = saved;
+  }, []);
+  function toggle() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("parkpass-theme", next);
+  }
+  return (
+    <button
+      type="button"
+      className="theme-switch"
+      onClick={toggle}
+      aria-pressed={theme === "dark"}
+    >
+      {theme === "dark" ? t.lightMode : t.darkMode}
+    </button>
   );
 }
 

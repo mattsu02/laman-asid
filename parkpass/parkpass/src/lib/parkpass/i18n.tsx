@@ -13,6 +13,8 @@ export type Copy = {
   signIn: string;
   foot: string;
   language: string;
+  lightMode: string;
+  darkMode: string;
   checking: string;
   sessionTitle: string;
   sessionBody: string;
@@ -310,6 +312,8 @@ const en: Copy = {
   signIn: "Sign in",
   foot: "Permits are reviewed by campus staff. Payments are in RM.",
   language: "Language",
+  lightMode: "Light",
+  darkMode: "Dark",
   checking: "Checking your pass",
   sessionTitle: "Session expired",
   sessionBody: "Your session expired. Sign in again to continue.",
@@ -607,6 +611,8 @@ const ms: Copy = {
   signIn: "Log masuk",
   foot: "Permit disemak oleh staf kampus. Bayaran dalam RM.",
   language: "Bahasa",
+  lightMode: "Cerah",
+  darkMode: "Gelap",
   checking: "Menyemak pas anda",
   sessionTitle: "Sesi tamat",
   sessionBody: "Sesi anda telah tamat. Log masuk semula untuk teruskan.",

@@ -191,6 +191,17 @@
   background: var(--color-chalk);
   color: white;
 }
+.theme-switch {
+  min-height: 32px;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: white;
+  color: var(--color-chalk);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
 .account {
   display: flex;
   align-items: center;
@@ -1224,3 +1235,78 @@
   .file-viewer-pages { overflow: visible; background: #fff; padding: 0; }
   .file-viewer-pages canvas, .file-viewer-pages img { width: 100%; }
 }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-asphalt: #101218;
+  --color-bay: #1a1e2a;
+  --color-lane: #242838;
+  --color-line: #343a4d;
+  --color-chalk: #f3f5fb;
+  --color-muted: #a7adbd;
+  --color-accent: #f0c14d;
+}
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(ellipse 48% 28% at 0% 0%, rgba(90, 110, 230, 0.22), transparent 58%),
+    radial-gradient(ellipse 42% 26% at 100% 0%, rgba(227, 160, 8, 0.14), transparent 52%),
+    radial-gradient(ellipse 36% 24% at 90% 38%, rgba(15, 159, 154, 0.14), transparent 55%),
+    #101218;
+}
+html[data-theme="dark"] .topbar {
+  background: color-mix(in srgb, #101218 88%, transparent);
+}
+html[data-theme="dark"] .theme-switch,
+html[data-theme="dark"] .lang-switch,
+html[data-theme="dark"] .btn-ghost,
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .drop,
+html[data-theme="dark"] .ticket,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .app-card,
+html[data-theme="dark"] .zone-card,
+html[data-theme="dark"] .empty {
+  background: #1a1e2a;
+  color: #f3f5fb;
+  border-color: #343a4d;
+}
+html[data-theme="dark"] .nav a[aria-current="page"],
+html[data-theme="dark"] .nav a:hover,
+html[data-theme="dark"] .nav-help:hover {
+  background: #2a3148;
+  color: #f3f5fb;
+}
+html[data-theme="dark"] .lang-switch button.is-on {
+  background: #f3f5fb;
+  color: #101218;
+}
+html[data-theme="dark"] .how-grid li:nth-child(1),
+html[data-theme="dark"] .step:nth-of-type(1),
+html[data-theme="dark"] .signin-note,
+html[data-theme="dark"] .hero-badge {
+  background: #1c2448;
+  border-color: #3d4d96;
+  color: #e7ebff;
+}
+html[data-theme="dark"] .how-grid li:nth-child(2),
+html[data-theme="dark"] .step:nth-of-type(2),
+html[data-theme="dark"] .apply-side > .side-card:nth-child(2) {
+  background: #3a3014;
+  border-color: #7a6420;
+  color: #fff6d6;
+}
+html[data-theme="dark"] .how-grid li:nth-child(3),
+html[data-theme="dark"] .step:nth-of-type(3),
+html[data-theme="dark"] .apply-side > .side-card:nth-child(3) {
+  background: #123330;
+  border-color: #1f6d68;
+  color: #e5f8f6;
+}
+html[data-theme="dark"] .acct-chip,
+html[data-theme="dark"] .drop-mark {
+  background: #12151e;
+  color: #f3f5fb;
+}
+html[data-theme="dark"] .btn-signal { color: white; }
