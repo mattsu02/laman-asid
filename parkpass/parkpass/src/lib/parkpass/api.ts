@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getSql, type Sql } from "@/lib/db";
-import { mailForReview, sendApplicantMail, type MailApplication } from "@/lib/parkpass/mail.server";
+import { mailForReview, letterMail, sendApplicantMail, type MailApplication } from "@/lib/parkpass/mail.server";
 import { authMiddleware } from "@/lib/auth/middleware";
 import {
   amountSchema,
@@ -653,7 +653,7 @@ export const reviewApplication = createServerFn({ method: "POST" })
           ${data.slotId}
         )
       `;
-      if (data.action === "accept" || data.action === "reject" || data.action === "mark_paid") {
+      if (data.action === "accept" || data.action === "reject" || data.action === "mark_paid" || data.action === "attach_letter") {
         let mailWarning: string | null = null;
         try {
           mailWarning = await notifyApplicant(sql, data.applicationId, data.action);
@@ -670,7 +670,11 @@ export const reviewApplication = createServerFn({ method: "POST" })
     }
   });
 
-async function notifyApplicant(sql: Sql, applicationId: string, action: "accept" | "reject" | "mark_paid"): Promise<string | null> {
+async function notifyApplicant(
+  sql: Sql,
+  applicationId: string,
+  action: "accept" | "reject" | "mark_paid" | "attach_letter",
+): Promise<string | null> {
   const rows = await sql<{
     email: string | null;
     full_name: string | null;
@@ -711,9 +715,36 @@ async function notifyApplicant(sql: Sql, applicationId: string, action: "accept"
     zoneName: row.zone_name,
     slotCode: row.slot_code,
   };
-  const message = mailForReview(action, mailRow);
+  const message = action === "attach_letter" ? letterMail(mailRow) : mailForReview(action, mailRow);
   if (!message) return null;
-  return sendApplicantMail(row.email ?? "", message.subject, message.text);
+  if (action !== "attach_letter") return sendApplicantMail(row.email ?? "", message.subject, message.text);
+  const files = await sql<{ mime: string; content: unknown }>`
+    select o.mime, o.content
+    from applications a
+    join storage_objects o on o.path = a.letter_path
+    where a.id = ${applicationId}
+  `;
+  const file = files[0];
+  if (!file || file.mime !== "application/pdf") {
+    return "The letter was saved, but it could not be attached to the email.";
+  }
+  const plate = (row.vehicle_plate ?? "parkir").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "") || "parkir";
+  return sendApplicantMail(row.email ?? "", message.subject, message.text, {
+    filename: `surat-tawaran-${plate}.pdf`,
+    content: Buffer.from(letterBytes(file.content)),
+    contentType: "application/pdf",
+  });
+}
+
+function letterBytes(value: unknown): Uint8Array {
+  if (value instanceof Uint8Array) return value;
+  if (typeof Buffer !== "undefined" && Buffer.isBuffer(value)) return new Uint8Array(value);
+  if (value instanceof ArrayBuffer) return new Uint8Array(value);
+  if (typeof value === "string") {
+    if (value.startsWith("\\x")) return Uint8Array.from(Buffer.from(value.slice(2), "hex"));
+    return Uint8Array.from(Buffer.from(value, "base64"));
+  }
+  throw new Error("Could not read the approval letter");
 }
 
 export const listStaffZones = createServerFn({ method: "GET" })

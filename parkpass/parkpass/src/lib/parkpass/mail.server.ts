@@ -20,7 +20,12 @@ export type MailApplication = {
   slotCode: string | null;
 };
 
-export async function sendApplicantMail(to: string, subject: string, text: string): Promise<string | null> {
+export async function sendApplicantMail(
+  to: string,
+  subject: string,
+  text: string,
+  attachment?: { filename: string; content: Buffer; contentType: string },
+): Promise<string | null> {
   const user = env("SMTP_USER");
   const pass = env("SMTP_PASS");
   if (!user || !pass) return "Email is not configured. Add SMTP_USER and SMTP_PASS on Vercel, then redeploy.";
@@ -40,6 +45,9 @@ export async function sendApplicantMail(to: string, subject: string, text: strin
       to,
       subject,
       text,
+      attachments: attachment
+        ? [{ filename: attachment.filename, content: attachment.content, contentType: attachment.contentType }]
+        : undefined,
     });
     return null;
   } catch (err) {
@@ -110,6 +118,21 @@ export function mailForReview(action: "accept" | "reject" | "mark_paid", row: Ma
       "The approval letter is now available on My applications.",
       link,
     ].join("\n"),
+  };
+}
+
+export function letterMail(row: MailApplication): { subject: string; text: string } {
+  const site = env("BETTER_AUTH_URL");
+  const link = site ? `\n\nOpen My applications: ${site.replace(/\/$/, "")}/applications` : "";
+  const bay = row.slotCode ? `${row.zoneName ? `${row.zoneName} · ` : ""}${row.slotCode}` : "";
+  return {
+    subject: "Your parking approval letter",
+    text: [
+      "Your parking approval letter is attached to this email.",
+      who(row),
+      bay,
+      link,
+    ].filter(Boolean).join("\n"),
   };
 }
 
