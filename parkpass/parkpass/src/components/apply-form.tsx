@@ -6,7 +6,6 @@ import { submitApplication } from "@/lib/parkpass/api";
 import { uploadPrivateFile } from "@/lib/parkpass/files";
 import { stashNext } from "@/lib/parkpass/next-path";
 import { applicationFieldsSchema } from "@/lib/parkpass/schema";
-import { rentalQuote } from "@/lib/parkpass/format";
 import { alertError, alertSuccess } from "@/lib/parkpass/alert";
 import { textOf, useI18n } from "@/lib/parkpass/i18n";
 
@@ -144,12 +143,6 @@ export function ApplyForm() {
             {fieldErrors.endDate ? <span className="err">{fieldErrors.endDate}</span> : null}
           </label>
         </div>
-        {(() => {
-          const quote = rentalQuote(startDate, endDate);
-          return quote ? (
-            <p className="hint">{t.quote(quote.days, quote.amount)}</p>
-          ) : null;
-        })()}
       </section>
       <section className="step">
         <h3 className="step-title"><span className="step-no">03</span> {t.documents}</h3>

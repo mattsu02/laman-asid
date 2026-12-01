@@ -5,7 +5,7 @@ export const Route = createFileRoute("/apply/$slotId")({
   head: () =>
     pageMeta(
       "Apply for a permit — ParkPass",
-      "Parking applications are submitted from the front page. Staff assign the bay.",
+      "Parking applications are submitted from the front page.",
     ),
   component: () => <Navigate to="/" />,
 });

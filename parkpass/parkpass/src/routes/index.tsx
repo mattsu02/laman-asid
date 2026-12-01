@@ -7,7 +7,7 @@ export const Route = createFileRoute("/")({
   head: () =>
     pageMeta(
       "Apply for parking — UiTM Kampus Dengkil",
-      "Apply for a campus parking permit. Staff assign the bay. Include the rental dates and a copy of your identification card.",
+      "Apply for a campus parking permit. Include the rental dates and a copy of your identification card.",
     ),
   component: Home,
 });

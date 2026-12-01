@@ -89,7 +89,7 @@ export function mailForReview(action: "accept" | "reject" | "mark_paid", row: Ma
         "Transfer it to this account, then upload the receipt on My applications:",
         BANK,
         "",
-        "Your bay stays hidden until staff confirm the payment.",
+        "The bay stays hidden until the payment is confirmed.",
         "The approval letter is not issued until that payment is confirmed.",
         link,
       ].join("\n"),
