@@ -1160,6 +1160,26 @@
   color: var(--color-muted);
 }
 
+.history-fold { margin-top: 0.35rem; }
+.history-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.6rem;
+  padding: 0.35rem 0.15rem;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+}
+.history-fold summary::-webkit-details-marker { display: none; }
+.history-arrow {
+  width: 0.85rem;
+  height: 0.5rem;
+  fill: currentColor;
+  transition: transform 160ms ease;
+}
+.history-fold[open] .history-arrow { transform: rotate(180deg); }
 .history {
   list-style: none;
   margin: 0;

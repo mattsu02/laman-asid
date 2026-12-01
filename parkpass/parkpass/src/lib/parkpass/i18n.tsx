@@ -285,6 +285,7 @@ export type Copy = {
   evEnded: string;
   evPurged: string;
   purgedNotice: string;
+  activity: string;
   months: string[];
   guideLangTitle: string;
   guideLangText: string;
@@ -584,6 +585,7 @@ const en: Copy = {
   evEnded: "Permit ended",
   evPurged: "Personal details removed",
   purgedNotice: "Personal details and uploaded documents were deleted 30 days after this application closed. The sign-in account is kept.",
+  activity: "Activity log",
   months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   guideLangTitle: "Switch the language",
   guideLangText: "Use EN or BM at the top of ParkPass. The name ParkPass stays the same in both languages. Open How to apply again after you switch, and this guide follows that language.",
@@ -883,6 +885,7 @@ const ms: Copy = {
   evEnded: "Permit tamat",
   evPurged: "Butiran peribadi dipadam",
   purgedNotice: "Butiran peribadi dan dokumen yang dimuat naik telah dipadam 30 hari selepas permohonan ini ditutup. Akaun log masuk dikekalkan.",
+  activity: "Log aktiviti",
   months: ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogos", "Sep", "Okt", "Nov", "Dis"],
   guideLangTitle: "Tukar bahasa",
   guideLangText: "Guna butang EN atau BM di bahagian atas ParkPass. Nama ParkPass kekal sama dalam kedua-dua bahasa. Buka Cara memohon semula selepas bertukar, dan panduan ini ikut bahasa itu.",
