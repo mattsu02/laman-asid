@@ -166,11 +166,28 @@ function ThemeSwitch() {
   return (
     <button
       type="button"
-      className="theme-switch"
+      className={theme === "dark" ? "theme-switch is-dark" : "theme-switch"}
       onClick={toggle}
       aria-pressed={theme === "dark"}
+      aria-label={theme === "dark" ? t.lightMode : t.darkMode}
     >
-      {theme === "dark" ? t.lightMode : t.darkMode}
+      <span className="theme-stars" aria-hidden="true">
+        <i /><i /><i /><i />
+      </span>
+      <span className="theme-knob" aria-hidden="true">
+        {theme === "dark" ? (
+          <svg viewBox="0 0 24 24" width="15" height="15">
+            <path fill="#3e4558" d="M15.2 3.2a8.2 8.2 0 1 0 6.4 12.6A6.7 6.7 0 1 1 15.2 3.2z" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" width="16" height="16">
+            <circle cx="12" cy="12" r="3.4" fill="#3e4558" />
+            <g stroke="#3e4558" strokeWidth="1.7" strokeLinecap="round">
+              <path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6" />
+            </g>
+          </svg>
+        )}
+      </span>
     </button>
   );
 }
