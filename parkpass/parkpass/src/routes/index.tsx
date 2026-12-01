@@ -22,12 +22,15 @@ function Home() {
   return (
     <>
       <section className="hero-lite" id="how">
-        <span className="hero-badge">
-          <i aria-hidden="true" />
-          {t.heroBadge}
-        </span>
-        <h1>{t.heroTitle}</h1>
-        <p className="lede">{t.homeLine}</p>
+        <div className="hero-photo">
+          <img src="/campus-dengkil.png" alt="" className="hero-photo-img" />
+          <span className="hero-badge">
+            <i aria-hidden="true" />
+            {t.heroBadge}
+          </span>
+          <h1>{t.heroTitle}</h1>
+          <p className="lede">{t.homeLine}</p>
+        </div>
         <ol className="how-grid">
           {steps.map((step, index) => (
             <li key={step.title}>

@@ -264,7 +264,42 @@
 }
 
 .hero-lite {
-  padding: 3rem 0 1.5rem;
+  padding: 0 0 1.5rem;
+}
+
+.hero-photo {
+  position: relative;
+  isolation: isolate;
+  margin: 0 calc(50% - 50vw) 0.5rem;
+  padding: 3.2rem max(1rem, calc(50vw - 36rem)) 6.5rem;
+  overflow: hidden;
+}
+
+.hero-photo-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+}
+
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(244, 246, 251, 0.72) 0%,
+    rgba(244, 246, 251, 0.28) 38%,
+    rgba(244, 246, 251, 0) 68%
+  );
 }
 
 .hero-badge {
@@ -308,7 +343,6 @@
 
 @media (min-width: 800px) {
   .how-grid { grid-template-columns: repeat(3, 1fr); }
-  .hero-lite { padding-top: 4.5rem; }
 }
 
 .how-grid li {
@@ -1277,6 +1311,14 @@ html[data-theme="dark"] {
   --color-chalk: #f3f5fb;
   --color-muted: #a7adbd;
   --color-accent: #f0c14d;
+}
+html[data-theme="dark"] .hero-photo::after {
+  background: linear-gradient(
+    180deg,
+    rgba(16, 18, 24, 0.72) 0%,
+    rgba(16, 18, 24, 0.34) 38%,
+    rgba(16, 18, 24, 0) 68%
+  );
 }
 html[data-theme="dark"] body {
   background:
