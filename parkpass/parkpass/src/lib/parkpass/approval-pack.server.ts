@@ -5,6 +5,7 @@ import { formatRm } from "@/lib/parkpass/format";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import evolusiB64 from "./letterhead/evolusi.png.b64?raw";
 import uitmB64 from "./letterhead/uitm-dengkil.png.b64?raw";
+import isoHatikuB64 from "./letterhead/iso-hatiku.png.b64?raw";
 import jawi01 from "./letterhead/jawi/01.png.b64?raw";
 import jawi02 from "./letterhead/jawi/02.png.b64?raw";
 import jawi03 from "./letterhead/jawi/03.png.b64?raw";
@@ -150,10 +151,10 @@ function logoBytes(raw: string): Uint8Array {
   return Uint8Array.from(Buffer.from(raw.replace(/\s+/g, ""), "base64"));
 }
 
-function drawFooter(page: PDFPage, font: PDFFont, bold: PDFFont) {
+function drawFooter(page: PDFPage, font: PDFFont, bold: PDFFont, mark: PDFImage) {
   page.drawLine({
-    start: { x: 48, y: 78 },
-    end: { x: PAGE_W - 48, y: 78 },
+    start: { x: 48, y: 86 },
+    end: { x: PAGE_W - 48, y: 86 },
     thickness: 0.8,
     color: rgb(0, 0, 0),
   });
@@ -165,14 +166,22 @@ function drawFooter(page: PDFPage, font: PDFFont, bold: PDFFont) {
     "E-mel: penolongrektordengkil@uitm.edu.my",
     "Laman web: https://selangor.uitm.edu.my",
   ];
-  let y = 66;
+  let y = 72;
   lines.forEach((line, index) => {
     page.drawText(line, { x: 48, y, size: 8, font: index === 0 ? bold : font, color: rgb(0, 0, 0) });
     y -= 10;
   });
+  const markH = 68;
+  const markW = mark.width * (markH / mark.height);
+  page.drawImage(mark, {
+    x: PAGE_W - 48 - markW,
+    y: 10,
+    width: markW,
+    height: markH,
+  });
 }
 
-function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont, evolusi: PDFImage, uitm: PDFImage, jawi: PDFImage[]) {
+function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont, evolusi: PDFImage, uitm: PDFImage, mark: PDFImage, jawi: PDFImage[]) {
   const issued = issuedOn(new Date());
   const name = row.full_name?.trim() || "—";
   const address = (row.address ?? "").trim() || "—";
@@ -310,7 +319,7 @@ function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont
     });
     y -= height;
   }
-  drawFooter(page, font, bold);
+  drawFooter(page, font, bold, mark);
 
   const next = pdf.addPage([PAGE_W, PAGE_H]);
   let y2 = PAGE_H - 56;
@@ -359,7 +368,7 @@ function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont
     next.drawText(line, { x: 48, y: y2, size: 11, font });
     y2 -= 14;
   }
-  drawFooter(next, font, bold);
+  drawFooter(next, font, bold, mark);
 }
 
 async function appendFile(pdf: PDFDocument, font: PDFFont, bold: PDFFont, title: string, mime: string, bytes: Uint8Array) {
@@ -452,8 +461,9 @@ export async function handleApprovalPack(request: Request, applicationId: string
   const bold = await pdf.embedFont(StandardFonts.TimesRomanBold);
   const evolusi = await pdf.embedPng(logoBytes(evolusiB64));
   const uitm = await pdf.embedPng(logoBytes(uitmB64));
+  const mark = await pdf.embedPng(logoBytes(isoHatikuB64));
   const jawi = await Promise.all(JAWI_B64.map((raw) => pdf.embedPng(logoBytes(raw))));
-  drawLetter(pdf, row, font, bold, evolusi, uitm, jawi);
+  drawLetter(pdf, row, font, bold, evolusi, uitm, mark, jawi);
 
   const missing: string[] = [];
   for (const item of attachments) {
