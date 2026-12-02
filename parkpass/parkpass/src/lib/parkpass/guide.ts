@@ -6,7 +6,11 @@ const popup = "park-swal";
 
 let open = false;
 
-export async function applicantGuide(t: Copy) {
+function storageKey(userId?: string) {
+  return userId ? `${KEY}:${userId}` : KEY;
+}
+
+export async function applicantGuide(t: Copy, userId?: string) {
   if (open) return;
   open = true;
   const steps = [
@@ -41,14 +45,21 @@ export async function applicantGuide(t: Copy) {
     }
   } finally {
     open = false;
-    localStorage.setItem(KEY, "1");
+    localStorage.setItem(storageKey(userId), "1");
   }
 }
 
-export function guideSeen(): boolean {
+export function guideSeen(userId?: string): boolean {
   try {
-    return localStorage.getItem(KEY) === "1";
+    return localStorage.getItem(storageKey(userId)) === "1";
   } catch {
     return true;
   }
+}
+
+export function isNewAccount(createdAt: string | null | undefined): boolean {
+  if (!createdAt) return false;
+  const time = new Date(createdAt).getTime();
+  if (!Number.isFinite(time)) return false;
+  return Date.now() - time < 24 * 60 * 60 * 1000;
 }

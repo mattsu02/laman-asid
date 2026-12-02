@@ -6,7 +6,7 @@ import { useCurrentUserState, type AppUser } from "@/lib/auth/use-current-user";
 import { bootstrapMe } from "@/lib/parkpass/api";
 import { stashNext } from "@/lib/parkpass/next-path";
 import { Spinner } from "@/components/spinner";
-import { applicantGuide, guideSeen } from "@/lib/parkpass/guide";
+import { applicantGuide, guideSeen, isNewAccount } from "@/lib/parkpass/guide";
 import { useI18n } from "@/lib/parkpass/i18n";
 import type { Role } from "@/lib/parkpass/schema";
 
@@ -92,11 +92,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const staff = role === "admin" || role === "viewer";
 
   useEffect(() => {
-    if (authPending) return;
-    if (user && (mePending || !role)) return;
-    if (staff) return;
-    if (guideSeen()) return;
-    void applicantGuide(t);
+    if (authPending || !user || mePending || !role || staff) return;
+    if (!isNewAccount(user.createdAt) || guideSeen(user.id)) return;
+    void applicantGuide(t, user.id);
   }, [authPending, mePending, user, role, staff, t]);
 
   return (
