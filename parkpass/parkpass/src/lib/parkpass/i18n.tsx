@@ -275,6 +275,11 @@ export type Copy = {
   roleNotSaved: string;
   roleSaved: string;
   roleNow: (name: string, role: string) => string;
+  deletePerson: string;
+  deletePersonTitle: (name: string) => string;
+  deletePersonBody: string;
+  personDeleted: string;
+  personNotDeleted: string;
   admin: string;
   viewer: string;
   applicant: string;
@@ -586,6 +591,11 @@ const en: Copy = {
   roleNotSaved: "Role not saved",
   roleSaved: "Role saved",
   roleNow: (name, role) => `${name} is now ${role}.`,
+  deletePerson: "Delete",
+  deletePersonTitle: (name) => `Delete ${name}?`,
+  deletePersonBody: "Their account, applications, and uploaded documents will be removed.",
+  personDeleted: "Person removed",
+  personNotDeleted: "Could not delete this person",
   admin: "Admin",
   viewer: "Viewer",
   applicant: "Applicant",
@@ -897,6 +907,11 @@ const ms: Copy = {
   roleNotSaved: "Peranan tidak disimpan",
   roleSaved: "Peranan disimpan",
   roleNow: (name, role) => `${name} kini ${role}.`,
+  deletePerson: "Padam",
+  deletePersonTitle: (name) => `Padam ${name}?`,
+  deletePersonBody: "Akaun, permohonan, dan dokumen yang dimuat naik akan dibuang.",
+  personDeleted: "Orang dipadam",
+  personNotDeleted: "Orang ini tidak dapat dipadam",
   admin: "Admin",
   viewer: "Pemerhati",
   applicant: "Pemohon",
@@ -954,6 +969,9 @@ const knownMs: Record<string, string> = {
   "This plate or account already has a permit covering those dates": "Plat atau akaun ini sudah ada permit pada tarikh tersebut",
   "A receipt must be uploaded before payment is confirmed": "Resit perlu dimuat naik sebelum bayaran disahkan",
   "Upload the approval letter only after payment is confirmed": "Muat naik surat kelulusan hanya selepas bayaran disahkan",
+  "You cannot delete your own account": "Anda tidak boleh padam akaun sendiri",
+  "The last admin cannot be deleted": "Admin terakhir tidak boleh dipadam",
+  "User not found": "Pengguna tidak dijumpai",
 };
 
 export function readLang(): Lang {

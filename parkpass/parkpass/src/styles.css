@@ -1069,8 +1069,20 @@
 }
 
 @media (min-width: 720px) {
-  .user-row { grid-template-columns: 1.4fr auto minmax(9rem, 12rem); align-items: center; }
+  .user-row { grid-template-columns: 1.4fr auto minmax(9rem, 12rem) auto; align-items: center; }
 }
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: transparent;
+  color: var(--color-cone);
+}
+.icon-btn:hover { background: #fde8e6; }
 
 .doc-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 
@@ -1450,3 +1462,4 @@ html[data-theme="dark"] .stamp-pending { color: #f5d76e; background: #3a3014; bo
 html[data-theme="dark"] .stamp-accepted { color: #8eefe8; background: #123330; border-color: #0f9f9a; }
 html[data-theme="dark"] .stamp-rejected { color: #ffb4a8; background: #3a1c1c; border-color: #d14343; }
 html[data-theme="dark"] .stamp-ended { color: #d5dae6; background: #242838; border-color: #8b93a7; }
+html[data-theme="dark"] .icon-btn:hover { background: #3a1c1c; }

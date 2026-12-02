@@ -7,6 +7,7 @@ import { DocButton, StoredFile } from "@/components/file-bits";
 import { LoadingBlock, Spinner } from "@/components/spinner";
 import {
   assignRole,
+  deletePerson,
   listStaffApplications,
   listStaffZones,
   listUsers,
@@ -840,6 +841,18 @@ function UsersPanel() {
     setTick((value) => value + 1);
   }
 
+  async function onDelete(person: StaffUser) {
+    const confirmed = await alertConfirm(t.deletePersonTitle(person.name), t.deletePersonBody, t.deletePerson);
+    if (!confirmed) return;
+    const result = await deletePerson({ data: person.id });
+    if (!result.ok) {
+      void alertError(t.personNotDeleted, textOf(lang, result.message));
+      return;
+    }
+    void alertSuccess(t.personDeleted, person.name);
+    setTick((value) => value + 1);
+  }
+
   if (error) {
     return (
       <section className="empty">
@@ -874,6 +887,23 @@ function UsersPanel() {
                 <option value="admin">{t.admin}</option>
               </select>
             </label>
+            {person.id === user?.id ? (
+              <span />
+            ) : (
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label={t.deletePerson}
+                onClick={() => void onDelete(person)}
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9zm-1 12h12a2 2 0 0 0 2-2V9H4v10a2 2 0 0 0 2 2z"
+                  />
+                </svg>
+              </button>
+            )}
           </div>
         ))}
       </div>

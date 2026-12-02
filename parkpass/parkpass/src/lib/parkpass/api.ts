@@ -953,6 +953,24 @@ export const listUsers = createServerFn({ method: "GET" })
     };
   });
 
+export const deletePerson = createServerFn({ method: "POST" })
+  .validator((input: unknown) => {
+    if (typeof input !== "string" || input.length === 0) throw new Error("User not found");
+    return input;
+  })
+  .middleware([authMiddleware])
+  .handler(async ({ context, data }): Promise<{ ok: true } | { ok: false; message: string }> => {
+    const sql = await getSql();
+    try {
+      await requireAdmin(sql, context.userId);
+      await sql`select delete_person(${context.userId}, ${data})`;
+      return { ok: true };
+    } catch (err) {
+      const message = err instanceof Error && err.message === "Forbidden" ? "Forbidden" : parkpassMessage(err);
+      return { ok: false, message };
+    }
+  });
+
 export const assignRole = createServerFn({ method: "POST" })
   .validator((input: unknown) => {
     if (!input || typeof input !== "object") throw new Error("User not found");
