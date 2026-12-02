@@ -26,6 +26,7 @@
   html {
     color-scheme: light;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
   }
 
   body {
