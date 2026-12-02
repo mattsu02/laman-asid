@@ -1372,16 +1372,31 @@
   background: #fff;
 }
 @media print {
-  body * { visibility: hidden; }
-  .file-viewer, .file-viewer * { visibility: visible; }
-  .file-viewer {
-    position: static;
-    background: #fff;
-    padding: 0;
+  body > *:not(#file-viewer) { display: none !important; }
+  #file-viewer {
+    position: static !important;
+    display: block !important;
+    background: #fff !important;
+    padding: 0 !important;
   }
   .file-viewer-bar, .file-viewer-note { display: none !important; }
-  .file-viewer-pages { overflow: visible; background: #fff; padding: 0; }
-  .file-viewer-pages canvas, .file-viewer-pages img { width: 100%; }
+  .file-viewer-pages {
+    display: block !important;
+    overflow: visible !important;
+    background: #fff !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+  .file-viewer-pages canvas,
+  .file-viewer-pages img {
+    display: block !important;
+    width: auto !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 auto 0.4rem !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }
 
 html[data-theme="dark"] {
