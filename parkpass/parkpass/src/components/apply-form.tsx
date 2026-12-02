@@ -268,7 +268,7 @@ function PermitPreview({
       <div className="permit" aria-label={t.draft}>
         <span className="permit-hole" aria-hidden="true" />
         <div className="permit-top">
-          <span className="permit-p">P</span>
+          <img src="/logo.png" alt="" className="permit-logo" />
           <span className="permit-draft">{t.draft}</span>
         </div>
         <p className="permit-k">{t.plate}</p>

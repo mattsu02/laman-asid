@@ -103,7 +103,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="shell">
       <header className="topbar">
         <Link to="/" className="brand">
-          <span className="brand-mark" aria-hidden="true">P</span>
+          <img src="/logo.png" alt="" className="brand-logo" />
           <span>
             <span className="brand-word">PARKPASS</span>
             <small>{t.brandSub}</small>
