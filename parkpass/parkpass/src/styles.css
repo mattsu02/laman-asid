@@ -136,7 +136,10 @@
   display: flex;
   gap: 0.15rem;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
+.nav::-webkit-scrollbar { display: none; }
 
 @media (max-width: 799px) {
   .topbar {
@@ -677,7 +680,10 @@
   margin: 0.25rem 0 0.4rem;
   border-bottom: 1px solid var(--color-line);
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
 }
+.tabs::-webkit-scrollbar { display: none; }
 
 .tabs button,
 .tabs a {
@@ -1229,7 +1235,8 @@
 }
 .history span { color: var(--color-muted); }
 .field.grow { flex: 1; min-width: 14rem; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.table-wrap::-webkit-scrollbar { display: none; }
 .gate-table {
   width: 100%;
   border-collapse: collapse;
