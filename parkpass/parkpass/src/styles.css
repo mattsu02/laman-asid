@@ -307,9 +307,9 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(244, 246, 251, 0.72) 0%,
-    rgba(244, 246, 251, 0.28) 38%,
-    rgba(244, 246, 251, 0) 68%
+    rgba(0, 0, 0, 0.34) 0%,
+    rgba(0, 0, 0, 0.18) 40%,
+    rgba(0, 0, 0, 0) 72%
   );
 }
 
@@ -338,13 +338,11 @@
 .hero-lite h1 {
   max-width: 16ch;
   margin: 1.1rem 0 0;
+  color: #fff;
   font-size: clamp(2.3rem, 5vw, 3.6rem);
   font-weight: 650;
   letter-spacing: -0.04em;
   line-height: 1.05;
-  text-shadow:
-    0 2px 18px rgba(0, 0, 0, 0.9),
-    0 1px 3px rgba(0, 0, 0, 0.95);
 }
 
 .how-grid {
@@ -1415,9 +1413,9 @@ html[data-theme="dark"] {
 html[data-theme="dark"] .hero-photo::after {
   background: linear-gradient(
     180deg,
-    rgba(16, 18, 24, 0.72) 0%,
-    rgba(16, 18, 24, 0.34) 38%,
-    rgba(16, 18, 24, 0) 68%
+    rgba(0, 0, 0, 0.4) 0%,
+    rgba(0, 0, 0, 0.2) 40%,
+    rgba(0, 0, 0, 0) 72%
   );
 }
 html[data-theme="dark"] body {
