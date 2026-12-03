@@ -422,7 +422,7 @@
   font-size: 1.1rem;
   line-height: 1.55;
 }
-.hero-photo .lede { color: #fff; }
+.hero-photo .lede { color: #000; }
 html[data-theme="dark"] .hero-photo .lede { color: var(--color-muted); }
 
 .tally { display: none; }
