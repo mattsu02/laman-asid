@@ -103,7 +103,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link to="/" className="brand">
           <img src="/logo.png" alt="" className="brand-logo" />
           <span>
-            <span className="brand-word">PARKPASS</span>
+            <span className="brand-word">ParkPass</span>
             <small>{t.brandSub}</small>
           </span>
         </Link>

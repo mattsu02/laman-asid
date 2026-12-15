@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { RequireAuth } from "@/components/app-shell";
 import { PermitHistory } from "@/components/permit-history";
@@ -12,6 +12,7 @@ import type { ApplicationStatus } from "@/lib/parkpass/schema";
 import { pageMeta } from "@/lib/parkpass/schema";
 import { alertError, alertSuccess } from "@/lib/parkpass/alert";
 import { PAYMENT } from "@/lib/parkpass/payment";
+import { Plate } from "@/components/plate";
 
 export const Route = createFileRoute("/applications")({
   head: () =>
@@ -35,7 +36,12 @@ function ApplicationsBody() {
   const [rows, setRows] = useState<MyApplication[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<ApplicationStatus>("pending");
+  const [tab, setTabState] = useState<ApplicationStatus>("pending");
+  const pickedTab = useRef(false);
+  const setTab = (value: ApplicationStatus) => {
+    pickedTab.current = true;
+    setTabState(value);
+  };
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -46,6 +52,13 @@ function ApplicationsBody() {
         if (cancel) return;
         setRows(result.applications);
         setError(null);
+        // Open on the tab that needs the student: an accepted permit (to pay or
+        // show at the gate) first, then anything under review.
+        if (!pickedTab.current) {
+          const has = (status: ApplicationStatus) => result.applications.some((row) => row.status === status);
+          const first = (["accepted", "pending", "rejected", "ended"] as const).find(has);
+          if (first) setTabState(first);
+        }
       })
       .catch((err: unknown) => {
         if (cancel) return;
@@ -157,6 +170,7 @@ function ApplicationCard({
   const [message, setMessage] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const canPay = row.paymentAmount !== null && row.paymentStatus !== "paid";
+  const permitLive = row.status === "accepted" && row.paymentStatus === "paid" && !row.purgedAt;
 
   async function copyAccount() {
     try {
@@ -214,14 +228,16 @@ function ApplicationCard({
         <span className={`stamp stamp-${row.status}`}>{statusText(row.status, t)}</span>
       </div>
       {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
-      {row.status === "accepted" && row.paymentStatus === "paid" && !row.purgedAt ? (
-        <DigitalPermit row={row} />
-      ) : null}
-      <PermitHistory events={row.events} />
-      <p className="meta-line">
-        {row.vehiclePlate} · {row.vehicleModel} · {row.vehicleColor}
-      </p>
-      <p className="meta-line">{t.fromTo(uiDate(row.startDate, t), uiDate(row.endDate, t), row.fullName)}</p>
+      {permitLive ? <DigitalPermit row={row} /> : null}
+      {permitLive ? null : (
+        <>
+          <p className="meta-line">
+            <Plate value={row.vehiclePlate} />
+            <span>{[row.vehicleColor, row.vehicleModel].filter(Boolean).join(" ")}</span>
+          </p>
+          <p className="meta-line">{t.fromTo(uiDate(row.startDate, t), uiDate(row.endDate, t), row.fullName)}</p>
+        </>
+      )}
       <div className="stack">
         {row.licencePath ? (
           <StoredFile path={row.licencePath} label={t.licence} filename={downloadName(row.licencePath, "driving-licence")} />
@@ -244,20 +260,22 @@ function ApplicationCard({
           {row.paymentStatus !== "paid" ? (
             <p className="notice">{t.letterHidden}</p>
           ) : null}
-          <div className="pay-account">
-            <p className="kicker">{t.payInto}</p>
-            <p><span className="pay-label">{t.bank}</span> {PAYMENT.bankName}</p>
-            <p><span className="pay-label">{t.accountName}</span> {PAYMENT.accountName}</p>
-            <p className="acct-row">
-              <span>
-                <span className="pay-label">{t.accountNumber}</span>
-                <strong className="acct-no">{PAYMENT.accountNumber}</strong>
-              </span>
-              <button type="button" className="btn btn-ghost" onClick={() => void copyAccount()}>
-                {copied ? t.copied : t.copy}
-              </button>
-            </p>
-          </div>
+          {row.paymentStatus !== "paid" ? (
+            <div className="pay-account">
+              <p className="kicker">{t.payInto}</p>
+              <p><span className="pay-label">{t.bank}</span> {PAYMENT.bankName}</p>
+              <p><span className="pay-label">{t.accountName}</span> {PAYMENT.accountName}</p>
+              <p className="acct-row">
+                <span>
+                  <span className="pay-label">{t.accountNumber}</span>
+                  <strong className="acct-no">{PAYMENT.accountNumber}</strong>
+                </span>
+                <button type="button" className="btn btn-ghost" onClick={() => void copyAccount()}>
+                  {copied ? t.copied : t.copy}
+                </button>
+              </p>
+            </div>
+          ) : null}
           {row.paymentStatus !== "paid" ? (
             <div className="stack">
               {row.paymentAmount === null ? (
@@ -293,6 +311,7 @@ function ApplicationCard({
           ) : null}
         </div>
       ) : null}
+      <PermitHistory events={row.events} />
       {message ? <p className={message === "Slot not available" || message === "Petak tidak tersedia" ? "notice" : "err"}>{message}</p> : null}
     </article>
   );

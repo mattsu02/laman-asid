@@ -60,7 +60,7 @@ export function StoredFile({ path, label, filename }: { path: string; label: str
           {busy === "open" ? <Spinner /> : null}
           {busy === "open" ? t.opening : t.view}
         </button>
-        <button type="button" className="btn btn-signal" disabled={busy !== null} onClick={() => run("save")}>
+        <button type="button" className="btn btn-ghost" disabled={busy !== null} onClick={() => run("save")}>
           {busy === "save" ? <Spinner /> : null}
           {busy === "save" ? t.preparing : t.download}
         </button>

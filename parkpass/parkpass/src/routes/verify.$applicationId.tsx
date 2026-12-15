@@ -5,6 +5,7 @@ import { LoadingBlock } from "@/components/spinner";
 import { checkPermit, type PermitCheck, type PermitCheckStatus } from "@/lib/parkpass/api";
 import { uiDate, useI18n, type Copy } from "@/lib/parkpass/i18n";
 import { pageMeta } from "@/lib/parkpass/schema";
+import { Plate } from "@/components/plate";
 
 export const Route = createFileRoute("/verify/$applicationId")({
   head: () => pageMeta("Permit check — ParkPass", "Staff check of a ParkPass parking permit."),
@@ -84,7 +85,7 @@ function VerifyPage() {
       {result.status !== "not_found" ? (
         <div className="permit verify-permit">
           <p className="permit-k">{t.plate}</p>
-          <p className="permit-plate">{result.vehiclePlate || "—"}</p>
+          <p className="permit-plate"><Plate value={result.vehiclePlate} size="lg" /></p>
           <dl>
             <div className="wide">
               <dt>{t.permitHolder}</dt>

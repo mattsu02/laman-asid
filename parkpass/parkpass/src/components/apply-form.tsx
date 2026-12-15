@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useMe } from "@/components/app-shell";
 import { Spinner } from "@/components/spinner";
+import { Plate } from "@/components/plate";
 import { submitApplication } from "@/lib/parkpass/api";
 import { uploadPrivateFile } from "@/lib/parkpass/files";
 import { stashNext } from "@/lib/parkpass/next-path";
@@ -168,7 +169,7 @@ export function ApplyForm() {
   return (
     <section className="apply-layout" id="apply">
       <form className="stack" onSubmit={onSubmit}>
-        <div>
+        <div className="apply-head">
           <h2>{t.applyTitle}</h2>
           <p className="lede">{t.applyLede}</p>
         </div>
@@ -179,7 +180,7 @@ export function ApplyForm() {
             <span className="step-no">1</span>
             <span className="step-copy">
               {t.driver}
-              <p>{t.driverDesc}</p>
+              <span className="step-desc">{t.driverDesc}</span>
             </span>
           </h3>
           <div className="form-grid two">
@@ -205,7 +206,7 @@ export function ApplyForm() {
             <span className="step-no">2</span>
             <span className="step-copy">
               {t.vehicleDates}
-              <p>{t.vehicleDesc}</p>
+              <span className="step-desc">{t.vehicleDesc}</span>
             </span>
           </h3>
           <div className="form-grid two">
@@ -241,7 +242,7 @@ export function ApplyForm() {
             <span className="step-no">3</span>
             <span className="step-copy">
               {t.documents}
-              <p>{t.docsDesc}</p>
+              <span className="step-desc">{t.docsDesc}</span>
             </span>
           </h3>
           <div className="form-grid two">
@@ -349,7 +350,7 @@ function PermitPreview({
           <span className="permit-draft">{t.draft}</span>
         </div>
         <p className="permit-k">{t.plate}</p>
-        <p className="permit-plate">{plate || "ABC 1234"}</p>
+        <p className="permit-plate"><Plate value={plate} placeholder="ABC 1234" size="lg" /></p>
         <dl>
           <div className="wide">
             <dt>{t.holder}</dt>

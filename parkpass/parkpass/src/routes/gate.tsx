@@ -7,6 +7,7 @@ import { deliverFile } from "@/lib/parkpass/files";
 import { formatDate } from "@/lib/parkpass/format";
 import { pageMeta } from "@/lib/parkpass/schema";
 import { useI18n } from "@/lib/parkpass/i18n";
+import { Plate } from "@/components/plate";
 
 export const Route = createFileRoute("/gate")({
   head: () =>
@@ -120,7 +121,7 @@ function GatePage() {
                   {visible.map((row) => (
                     <tr key={`${row.vehiclePlate}-${row.bay}-${row.endDate}`}>
                       <td>{row.fullName}</td>
-                      <td>{row.vehiclePlate}</td>
+                      <td><Plate value={row.vehiclePlate} /></td>
                       <td>{row.bay}</td>
                       <td>{formatDate(row.endDate)}</td>
                     </tr>

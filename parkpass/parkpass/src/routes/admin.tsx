@@ -1,3 +1,4 @@
+import { Plate } from "@/components/plate";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { RequireAuth, RequireStaff, useMe } from "@/components/app-shell";
@@ -508,7 +509,8 @@ function LetterRow({ row }: { row: StaffApplication }) {
         <span className={`stamp stamp-${row.status}`}>{statusText(row.status, t)}</span>
       </div>
       <p className="meta-line">
-        {row.vehiclePlate} · {uiDate(row.startDate, t)} {t.to} {uiDate(row.endDate, t)} · {uiRm(row.paymentAmount, t)}
+        <Plate value={row.vehiclePlate} />
+        <span>{uiDate(row.startDate, t)} {t.to} {uiDate(row.endDate, t)} · {uiRm(row.paymentAmount, t)}</span>
       </p>
       <div>
         <button type="button" className="btn btn-signal" disabled={busy} onClick={() => void download()}>
@@ -705,7 +707,7 @@ function ReviewCard({
         <div><dt>{t.email}</dt><dd>{row.applicantEmail}</dd></div>
         <div><dt>{t.phone}</dt><dd>{row.phone}</dd></div>
         <div className="span-2"><dt>{t.address}</dt><dd>{row.address}</dd></div>
-        <div><dt>{t.plate}</dt><dd>{row.vehiclePlate}</dd></div>
+        <div><dt>{t.plate}</dt><dd><Plate value={row.vehiclePlate} /></dd></div>
         <div><dt>{t.model}</dt><dd>{row.vehicleModel}</dd></div>
         <div><dt>{t.color}</dt><dd>{row.vehicleColor}</dd></div>
         <div><dt>{t.startDate}</dt><dd>{uiDate(row.startDate, t)}</dd></div>

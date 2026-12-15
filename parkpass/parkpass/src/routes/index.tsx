@@ -21,16 +21,13 @@ function Home() {
   ];
   return (
     <>
-      <section className="hero-lite" id="how">
-        <div className="hero-photo">
-          <img src="/campus-dengkil.jpg" alt="" className="hero-photo-img" />
-          <h1>{t.heroTitle}</h1>
-          <p className="lede">{t.homeLine}</p>
-        </div>
-        <ol className="how-grid">
+      <section className="hero-road" id="how">
+        <h1>{t.heroTitle}</h1>
+        <p className="lede">{t.homeLine}</p>
+        <ol className="lane-steps">
           {steps.map((step, index) => (
             <li key={step.title}>
-              <span className="how-no">{index + 1}</span>
+              <span className="lane-no" aria-hidden="true">{index + 1}</span>
               <div>
                 <h2>{step.title}</h2>
                 <p>{step.body}</p>

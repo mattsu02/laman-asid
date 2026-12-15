@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { MyApplication } from "@/lib/parkpass/api";
 import { uiDate, useI18n } from "@/lib/parkpass/i18n";
 import { todayKL } from "@/lib/parkpass/schema";
+import { Plate } from "@/components/plate";
 
 /**
  * The permit a student shows at the gate. Only rendered for accepted, paid
@@ -47,7 +48,7 @@ export function DigitalPermit({ row }: { row: MyApplication }) {
           </span>
         </div>
         <p className="permit-k">{t.plate}</p>
-        <p className="permit-plate">{row.vehiclePlate}</p>
+        <p className="permit-plate"><Plate value={row.vehiclePlate} size="lg" /></p>
         <dl>
           <div className="wide">
             <dt>{t.permitHolder}</dt>
