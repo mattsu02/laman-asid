@@ -1,11 +1,12 @@
 import nodemailer from "nodemailer";
 import { env } from "@/lib/env.server";
 import { formatDate, formatRm } from "@/lib/parkpass/format";
+import { PAYMENT } from "@/lib/parkpass/payment";
 
 const BANK = [
-  "Bank: Bank Islam Malaysia Berhad",
-  "Account name: Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil",
-  "Account number: 12261010006588",
+  `Bank: ${PAYMENT.bankName}`,
+  `Account name: ${PAYMENT.accountName}`,
+  `Account number: ${PAYMENT.accountNumber}`,
 ].join("\n");
 
 export type MailApplication = {

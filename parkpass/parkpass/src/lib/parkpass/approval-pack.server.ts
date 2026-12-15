@@ -18,6 +18,7 @@ import jawi09 from "./letterhead/jawi/09.png.b64?raw";
 import jawi10 from "./letterhead/jawi/10.png.b64?raw";
 import jawi11 from "./letterhead/jawi/11.png.b64?raw";
 import jawi12 from "./letterhead/jawi/12.png.b64?raw";
+import { PAYMENT } from "@/lib/parkpass/payment";
 
 const REF = "100-UITMSEL(JKTSRN.1/1)";
 const PAGE_W = 595.28;
@@ -190,7 +191,7 @@ function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont
   const dates = `${slashDate(row.start_date)} – ${slashDate(row.end_date)}`;
   const amount = row.payment_amount ? formatRm(row.payment_amount) : "Belum ditetapkan";
   const bank =
-    "(Bayaran Sewaan Ruang hendaklah dibayar ke nombor akaun 12261010006588 - Bank Islam Malaysia Berhad atas nama Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil).";
+    `(Bayaran Sewaan Ruang hendaklah dibayar ke nombor akaun ${PAYMENT.accountNumber} - ${PAYMENT.bankName} atas nama ${PAYMENT.accountName}).`;
 
   const page = pdf.addPage([PAGE_W, PAGE_H]);
   const barH = 20;

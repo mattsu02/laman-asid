@@ -1,3 +1,4 @@
+import { PAYMENT } from "@/lib/parkpass/payment";
 import type { Lang } from "@/lib/parkpass/i18n";
 
 export type InfoSection = { heading: string; body: string };
@@ -33,7 +34,7 @@ const en: FooterCopy = {
       },
       {
         heading: "Where do I pay?",
-        body: "After the application is accepted, the amount and the campus account appear under My applications. Pay Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, account 12261010006588, then upload the receipt.",
+        body: `After the application is accepted, the amount and the campus account appear under My applications. Pay Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, account ${PAYMENT.accountNumber}, then upload the receipt.`,
       },
       {
         heading: "When can I see the bay?",
@@ -85,7 +86,7 @@ const en: FooterCopy = {
       },
       {
         heading: "Payment",
-        body: "After the application is accepted, pay the amount shown into Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, account 12261010006588, and upload the receipt.",
+        body: `After the application is accepted, pay the amount shown into Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, account ${PAYMENT.accountNumber}, and upload the receipt.`,
       },
       {
         heading: "Bay and letter",
@@ -114,7 +115,7 @@ const ms: FooterCopy = {
       },
       {
         heading: "Ke mana saya perlu bayar?",
-        body: "Selepas permohonan diterima, jumlah dan akaun kampus muncul di Permohonan saya. Bayar ke Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, akaun 12261010006588, kemudian muat naik resit.",
+        body: `Selepas permohonan diterima, jumlah dan akaun kampus muncul di Permohonan saya. Bayar ke Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, akaun ${PAYMENT.accountNumber}, kemudian muat naik resit.`,
       },
       {
         heading: "Bila saya boleh nampak petak?",
@@ -166,7 +167,7 @@ const ms: FooterCopy = {
       },
       {
         heading: "Bayaran",
-        body: "Selepas permohonan diterima, bayar jumlah yang ditunjukkan ke Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, akaun 12261010006588, dan muat naik resit.",
+        body: `Selepas permohonan diterima, bayar jumlah yang ditunjukkan ke Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil, Bank Islam Malaysia Berhad, akaun ${PAYMENT.accountNumber}, dan muat naik resit.`,
       },
       {
         heading: "Petak dan surat",

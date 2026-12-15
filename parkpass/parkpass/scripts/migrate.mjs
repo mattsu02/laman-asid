@@ -74,6 +74,22 @@ async function main() {
       count += 1;
     }
     console.log(count ? `[migrate] done — ${count} migration(s) applied.` : "[migrate] up to date.");
+
+    // Optional: only these (verified) emails may become the first admin.
+    // Comma-separated, e.g. ADMIN_EMAILS="office@uitm.edu.my". Needs 0011.
+    const adminEmails = (process.env.ADMIN_EMAILS ?? "")
+      .split(",")
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean);
+    if (adminEmails.length > 0) {
+      for (const email of adminEmails) {
+        await client.query(
+          "INSERT INTO admin_bootstrap (email) VALUES ($1) ON CONFLICT DO NOTHING",
+          [email],
+        );
+      }
+      console.log(`[migrate] admin allow-list: ${adminEmails.length} email(s).`);
+    }
   } finally {
     client.release();
     await pool.end();

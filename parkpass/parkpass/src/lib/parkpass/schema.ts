@@ -28,6 +28,35 @@ export function isRealDate(value: string): boolean {
   );
 }
 
+/** Longest rental, counted from the start date to the end date (inclusive: 366 days). */
+export const MAX_RENTAL_SPAN_DAYS = 365;
+
+/** Today's date (YYYY-MM-DD) in Kuala Lumpur, regardless of the device's time zone. */
+export function todayKL(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kuala_Lumpur",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+function daysBetween(start: string, end: string): number {
+  const a = Date.UTC(Number(start.slice(0, 4)), Number(start.slice(5, 7)) - 1, Number(start.slice(8, 10)));
+  const b = Date.UTC(Number(end.slice(0, 4)), Number(end.slice(5, 7)) - 1, Number(end.slice(8, 10)));
+  return Math.round((b - a) / 86400000);
+}
+
+/** "abc  1234" -> "ABC 1234". Matches the database trigger. */
+export function normalizePlate(value: string): string {
+  return value.trim().replace(/\s+/g, " ").toUpperCase();
+}
+
+/** "ABC 1234" and "abc-1234" are the same car. Matches plate_key() in SQL. */
+export function plateKey(value: string): string {
+  return value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+}
+
 export const applicationFieldObject = z.object({
   fullName: trimmed(2, 120, "Full name is required"),
   phone: z
@@ -42,7 +71,8 @@ export const applicationFieldObject = z.object({
     .trim()
     .min(2, "Vehicle plate is required")
     .max(20, "Vehicle plate is required")
-    .transform((value) => value.toUpperCase()),
+    .refine((value) => plateKey(value).length >= 2, "Vehicle plate is required")
+    .transform(normalizePlate),
   vehicleModel: trimmed(1, 80, "Vehicle model is required"),
   vehicleColor: trimmed(1, 40, "Vehicle color is required"),
   startDate: z
@@ -59,10 +89,24 @@ function datesInOrder(
   value: { startDate: string; endDate: string },
   ctx: z.RefinementCtx,
 ) {
+  if (!isRealDate(value.startDate) || !isRealDate(value.endDate)) return;
+  if (value.startDate < todayKL()) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Start date cannot be in the past",
+      path: ["startDate"],
+    });
+  }
   if (value.endDate < value.startDate) {
     ctx.addIssue({
       code: "custom",
       message: "End date must be on or after the start date",
+      path: ["endDate"],
+    });
+  } else if (daysBetween(value.startDate, value.endDate) > MAX_RENTAL_SPAN_DAYS) {
+    ctx.addIssue({
+      code: "custom",
+      message: "A rental can be at most 12 months",
       path: ["endDate"],
     });
   }

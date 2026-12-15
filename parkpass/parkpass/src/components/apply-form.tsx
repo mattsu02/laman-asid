@@ -1,13 +1,34 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
 import { useMe } from "@/components/app-shell";
 import { Spinner } from "@/components/spinner";
 import { submitApplication } from "@/lib/parkpass/api";
 import { uploadPrivateFile } from "@/lib/parkpass/files";
 import { stashNext } from "@/lib/parkpass/next-path";
-import { applicationFieldsSchema } from "@/lib/parkpass/schema";
+import { applicationFieldsSchema, MAX_RENTAL_SPAN_DAYS, todayKL } from "@/lib/parkpass/schema";
+import { PAYMENT } from "@/lib/parkpass/payment";
 import { alertError, alertSuccess } from "@/lib/parkpass/alert";
 import { textOf, useI18n } from "@/lib/parkpass/i18n";
+
+const DRAFT_KEY = "parkpass-apply-draft";
+const DRAFT_FIELDS = [
+  "fullName", "phone", "address", "vehiclePlate", "vehicleModel", "vehicleColor", "startDate", "endDate",
+] as const;
+type DraftField = (typeof DRAFT_FIELDS)[number];
+
+function addDays(date: string, days: number): string {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next.toISOString().slice(0, 10);
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <span className="err" id={`err-${id}`} role="alert">
+      {message}
+    </span>
+  ) : null;
+}
 
 export function ApplyForm() {
   const router = useRouter();
@@ -28,6 +49,49 @@ export function ApplyForm() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [draftReady, setDraftReady] = useState(false);
+  const today = useMemo(() => todayKL(), []);
+
+  // Keep the typed text across the sign-in redirect (documents cannot be kept).
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const draft = JSON.parse(raw) as Partial<Record<DraftField, unknown>>;
+        const text = (key: DraftField) => (typeof draft[key] === "string" ? (draft[key] as string) : "");
+        setFullName(text("fullName"));
+        setPhone(text("phone"));
+        setAddress(text("address"));
+        setVehiclePlate(text("vehiclePlate"));
+        setVehicleModel(text("vehicleModel"));
+        setVehicleColor(text("vehicleColor"));
+        setStartDate(text("startDate"));
+        setEndDate(text("endDate"));
+      }
+    } catch {
+      // Storage can be unavailable or hold junk; start with an empty form.
+    }
+    setDraftReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    try {
+      window.sessionStorage.setItem(
+        DRAFT_KEY,
+        JSON.stringify({ fullName, phone, address, vehiclePlate, vehicleModel, vehicleColor, startDate, endDate }),
+      );
+    } catch {
+      // Ignore: the draft is a convenience only.
+    }
+  }, [draftReady, fullName, phone, address, vehiclePlate, vehicleModel, vehicleColor, startDate, endDate]);
+
+  function aria(field: DraftField) {
+    return fieldErrors[field]
+      ? ({ "aria-invalid": true, "aria-describedby": `err-${field}` } as const)
+      : ({} as const);
+  }
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -56,11 +120,19 @@ export function ApplyForm() {
       return;
     }
     setBusy(true);
+    setProgress(0);
     try {
-      const licencePath = await uploadPrivateFile(licence, "licence");
-      const insurancePath = await uploadPrivateFile(insurance, "insurance");
-      const roadTaxPath = await uploadPrivateFile(roadTax, "road_tax");
-      const icPath = await uploadPrivateFile(ic, "ic");
+      const track = (upload: Promise<string>) =>
+        upload.then((path) => {
+          setProgress((done) => done + 1);
+          return path;
+        });
+      const [licencePath, insurancePath, roadTaxPath, icPath] = await Promise.all([
+        track(uploadPrivateFile(licence, "licence")),
+        track(uploadPrivateFile(insurance, "insurance")),
+        track(uploadPrivateFile(roadTax, "road_tax")),
+        track(uploadPrivateFile(ic, "ic")),
+      ]);
       const result = await submitApplication({
         data: {
           ...parsed.data,
@@ -74,6 +146,11 @@ export function ApplyForm() {
         setNotice(textOf(lang, result.message));
         void alertError(t.appNotSent, textOf(lang, result.message));
         return;
+      }
+      try {
+        window.sessionStorage.removeItem(DRAFT_KEY);
+      } catch {
+        // Ignore.
       }
       await alertSuccess(t.appSent, t.appSentBody);
       await router.navigate({ to: "/applications" });
@@ -96,7 +173,7 @@ export function ApplyForm() {
           <p className="lede">{t.applyLede}</p>
         </div>
         {!authPending && !user ? <p className="signin-note">{t.signInToKeep}</p> : null}
-        {notice ? <p className="err">{notice}</p> : null}
+        {notice ? <p className="err" role="alert">{notice}</p> : null}
         <section className="step">
           <h3 className="step-title">
             <span className="step-no">1</span>
@@ -108,18 +185,18 @@ export function ApplyForm() {
           <div className="form-grid two">
             <label className="field">
               <span>{t.fullName}</span>
-              <input value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" placeholder={t.fullName} required />
-              {fieldErrors.fullName ? <span className="err">{fieldErrors.fullName}</span> : null}
+              <input {...aria("fullName")} value={fullName} onChange={(event) => setFullName(event.target.value)} autoComplete="name" required />
+              <FieldError id="fullName" message={fieldErrors.fullName} />
             </label>
             <label className="field">
               <span>{t.phone}</span>
-              <input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="012-345 6789" required />
-              {fieldErrors.phone ? <span className="err">{fieldErrors.phone}</span> : null}
+              <input {...aria("phone")} value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="012-345 6789" required />
+              <FieldError id="phone" message={fieldErrors.phone} />
             </label>
             <label className="field span-2">
               <span>{t.address}</span>
-              <textarea value={address} onChange={(event) => setAddress(event.target.value)} required />
-              {fieldErrors.address ? <span className="err">{fieldErrors.address}</span> : null}
+              <textarea {...aria("address")} value={address} onChange={(event) => setAddress(event.target.value)} autoComplete="street-address" required />
+              <FieldError id="address" message={fieldErrors.address} />
             </label>
           </div>
         </section>
@@ -134,28 +211,28 @@ export function ApplyForm() {
           <div className="form-grid two">
             <label className="field">
               <span>{t.plate}</span>
-              <input value={vehiclePlate} onChange={(event) => setVehiclePlate(event.target.value)} autoCapitalize="characters" placeholder="ABC 1234" required />
-              {fieldErrors.vehiclePlate ? <span className="err">{fieldErrors.vehiclePlate}</span> : null}
+              <input {...aria("vehiclePlate")} value={vehiclePlate} onChange={(event) => setVehiclePlate(event.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="ABC 1234" required />
+              <FieldError id="vehiclePlate" message={fieldErrors.vehiclePlate} />
             </label>
             <label className="field">
               <span>{t.model}</span>
-              <input value={vehicleModel} onChange={(event) => setVehicleModel(event.target.value)} required />
-              {fieldErrors.vehicleModel ? <span className="err">{fieldErrors.vehicleModel}</span> : null}
+              <input {...aria("vehicleModel")} value={vehicleModel} onChange={(event) => setVehicleModel(event.target.value)} required />
+              <FieldError id="vehicleModel" message={fieldErrors.vehicleModel} />
             </label>
             <label className="field span-2">
               <span>{t.color}</span>
-              <input value={vehicleColor} onChange={(event) => setVehicleColor(event.target.value)} required />
-              {fieldErrors.vehicleColor ? <span className="err">{fieldErrors.vehicleColor}</span> : null}
+              <input {...aria("vehicleColor")} value={vehicleColor} onChange={(event) => setVehicleColor(event.target.value)} required />
+              <FieldError id="vehicleColor" message={fieldErrors.vehicleColor} />
             </label>
             <label className="field">
               <span>{t.startDate}</span>
-              <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} required />
-              {fieldErrors.startDate ? <span className="err">{fieldErrors.startDate}</span> : null}
+              <input {...aria("startDate")} type="date" value={startDate} min={today} onChange={(event) => setStartDate(event.target.value)} required />
+              <FieldError id="startDate" message={fieldErrors.startDate} />
             </label>
             <label className="field">
               <span>{t.endDate}</span>
-              <input type="date" value={endDate} min={startDate || undefined} onChange={(event) => setEndDate(event.target.value)} required />
-              {fieldErrors.endDate ? <span className="err">{fieldErrors.endDate}</span> : null}
+              <input {...aria("endDate")} type="date" value={endDate} min={startDate || today} max={startDate ? addDays(startDate, MAX_RENTAL_SPAN_DAYS) : undefined} onChange={(event) => setEndDate(event.target.value)} required />
+              <FieldError id="endDate" message={fieldErrors.endDate} />
             </label>
           </div>
         </section>
@@ -178,7 +255,7 @@ export function ApplyForm() {
           <p className="muted">{docsDone === 4 ? t.docsAll : t.docsLeft(4 - docsDone)}</p>
           <button type="submit" className="btn btn-signal" disabled={busy || authPending}>
             {busy ? <Spinner /> : null}
-            {busy ? t.submitting : user ? t.submit : t.signInToSubmit}
+            {busy ? `${t.submitting} ${progress}/4` : user ? t.submit : t.signInToSubmit}
           </button>
         </div>
       </form>
@@ -197,8 +274,8 @@ export function ApplyForm() {
           <h3>{t.payAfter}</h3>
           <p>{t.payAfterBody}</p>
           <div className="acct-chip">
-            <span>Bank Islam</span>
-            <strong>12261010006588</strong>
+            <span>{PAYMENT.bankShort}</span>
+            <strong>{PAYMENT.accountNumber}</strong>
           </div>
         </div>
         <p className="side-card">{t.keepNote}</p>
