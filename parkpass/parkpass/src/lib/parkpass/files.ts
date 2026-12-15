@@ -1,9 +1,11 @@
 import { getBearerToken } from "@/lib/auth/client";
 import { previewPathPrefix } from "@/lib/preview-path-prefix";
+import { MAX_UPLOAD_BYTES } from "@/lib/parkpass/limits";
 
 export type UploadKind = "licence" | "insurance" | "road_tax" | "ic" | "receipt" | "letter" | "qr" | "bay";
 
-const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_IMAGE_EDGE = 2000;
+const SHRINK_ABOVE_BYTES = 1.2 * 1024 * 1024;
 
 function authHeaders(): HeadersInit {
   const token = getBearerToken();
@@ -29,13 +31,63 @@ export function storageUrl(path: string): string {
   return withPreviewPrefix(`/api/storage/${encoded}`);
 }
 
+function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+}
+
+/**
+ * Phone photos are often 4-10 MB. Redraw large images at a sensible size as
+ * JPEG so they fit the upload limit and upload quickly on campus Wi-Fi. Falls
+ * back to the original file whenever the browser cannot do it.
+ */
+export async function shrinkImage(file: File): Promise<File> {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  if (typeof document === "undefined" || typeof createImageBitmap !== "function") return file;
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    return file;
+  }
+  try {
+    const longest = Math.max(bitmap.width, bitmap.height);
+    if (longest <= MAX_IMAGE_EDGE && file.size <= SHRINK_ABOVE_BYTES) return file;
+    for (const [edge, quality] of [
+      [MAX_IMAGE_EDGE, 0.82],
+      [1600, 0.7],
+      [1200, 0.6],
+    ] as const) {
+      const scale = Math.min(1, edge / longest);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) return file;
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await canvasToBlob(canvas, quality);
+      if (!blob) return file;
+      if (blob.size <= MAX_UPLOAD_BYTES || edge === 1200) {
+        if (blob.size >= file.size && file.size <= MAX_UPLOAD_BYTES) return file;
+        const name = file.name.replace(/\.[^.]+$/, "") || "photo";
+        return new File([blob], `${name}.jpg`, { type: "image/jpeg" });
+      }
+    }
+    return file;
+  } finally {
+    bitmap.close();
+  }
+}
+
 export async function uploadPrivateFile(
-  file: File,
+  original: File,
   kind: UploadKind,
   applicationId?: string,
 ): Promise<string> {
+  const file = kind === "qr" ? original : await shrinkImage(original);
   if (file.size <= 0) throw new Error("That file is empty");
-  if (file.size > MAX_BYTES) throw new Error("Each file must be 10MB or smaller");
+  if (file.size > MAX_UPLOAD_BYTES) throw new Error("Each file must be 4MB or smaller");
   const body = new FormData();
   body.set("file", file);
   body.set("kind", kind);
@@ -47,6 +99,7 @@ export async function uploadPrivateFile(
     credentials: "same-origin",
   });
   const payload = (await response.json().catch(() => null)) as { path?: string; error?: string } | null;
+  if (response.status === 413) throw new Error("File too large. Choose a smaller file.");
   if (!response.ok || !payload?.path) {
     throw new Error(payload?.error || "Upload failed");
   }

@@ -10,6 +10,7 @@ import { payText, statusText, textOf, uiDate, uiRm, useI18n } from "@/lib/parkpa
 import type { ApplicationStatus } from "@/lib/parkpass/schema";
 import { pageMeta } from "@/lib/parkpass/schema";
 import { alertError, alertSuccess } from "@/lib/parkpass/alert";
+import { PAYMENT } from "@/lib/parkpass/payment";
 
 export const Route = createFileRoute("/applications")({
   head: () =>
@@ -158,10 +159,10 @@ function ApplicationCard({
 
   async function copyAccount() {
     try {
-      await navigator.clipboard.writeText("12261010006588");
+      await navigator.clipboard.writeText(PAYMENT.accountNumber);
     } catch {
       const field = document.createElement("textarea");
-      field.value = "12261010006588";
+      field.value = PAYMENT.accountNumber;
       document.body.appendChild(field);
       field.select();
       document.execCommand("copy");
@@ -241,12 +242,12 @@ function ApplicationCard({
           ) : null}
           <div className="pay-account">
             <p className="kicker">{t.payInto}</p>
-            <p><span className="pay-label">{t.bank}</span> Bank Islam Malaysia Berhad</p>
-            <p><span className="pay-label">{t.accountName}</span> Akaun Amanah UiTM Cawangan Selangor Kampus Dengkil</p>
+            <p><span className="pay-label">{t.bank}</span> {PAYMENT.bankName}</p>
+            <p><span className="pay-label">{t.accountName}</span> {PAYMENT.accountName}</p>
             <p className="acct-row">
               <span>
                 <span className="pay-label">{t.accountNumber}</span>
-                <strong className="acct-no">12261010006588</strong>
+                <strong className="acct-no">{PAYMENT.accountNumber}</strong>
               </span>
               <button type="button" className="btn btn-ghost" onClick={() => void copyAccount()}>
                 {copied ? t.copied : t.copy}

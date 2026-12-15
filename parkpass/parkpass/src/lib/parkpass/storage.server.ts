@@ -1,9 +1,9 @@
 import { auth } from "@/lib/auth/server";
 import { CrossSiteRequestError, assertRequestIsolation } from "@/lib/auth/isolation.server";
 import { getSql } from "@/lib/db";
+import { MAX_UPLOAD_BYTES } from "./limits";
 import { parkpassMessage } from "./schema";
 
-const MAX_BYTES = 10 * 1024 * 1024;
 const DOC_KINDS = new Set(["licence", "insurance", "road_tax", "ic", "receipt"]);
 
 function jsonError(message: string, status: number) {
@@ -132,7 +132,7 @@ async function storeUpload(request: Request, userId: string): Promise<Response> 
   const file = form.get("file");
   if (!(file instanceof File)) return jsonError("Choose a file", 400);
   if (file.size <= 0) return jsonError("That file is empty", 400);
-  if (file.size > MAX_BYTES) return jsonError("Each file must be 10MB or smaller", 400);
+  if (file.size > MAX_UPLOAD_BYTES) return jsonError("Each file must be 4MB or smaller", 400);
 
   const kind = String(form.get("kind") ?? "");
   const bytes = new Uint8Array(await file.arrayBuffer());

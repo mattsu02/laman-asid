@@ -17,6 +17,7 @@ async function sendEndingNotices(request: Request): Promise<Response> {
     return new Response("Unauthorized", { status: 401 });
   }
   const sql = await getSql();
+  await sql`select expire_permits()`;
   await sql`select purge_old_application_data()`;
   const due = await sql<{
     id: string;

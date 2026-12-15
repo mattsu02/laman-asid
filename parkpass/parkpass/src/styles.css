@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter/wght.css";
 
 @theme {
-  --font-display: Inter, "Segoe UI", sans-serif;
-  --font-sans: Inter, "Segoe UI", sans-serif;
+  --font-display: "Inter Variable", Inter, "Segoe UI", sans-serif;
+  --font-sans: "Inter Variable", Inter, "Segoe UI", sans-serif;
   --color-asphalt: #f6f7f9;
   --color-bay: #ffffff;
   --color-lane: #f3f4f6;
