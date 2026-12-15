@@ -22,6 +22,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiEndingNoticesRouteImport } from './routes/api/ending-notices'
 import { Route as ApplySlotIdRouteImport } from './routes/apply.$slotId'
+import { Route as VerifyApplicationIdRouteImport } from './routes/verify.$applicationId'
 import { Route as ApiApprovalPackApplicationIdRouteImport } from './routes/api/approval-pack/$applicationId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiStorageSplatRouteImport } from './routes/api/storage/$'
@@ -91,6 +92,11 @@ const ApplySlotIdRoute = ApplySlotIdRouteImport.update({
   path: '/apply/$slotId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerifyApplicationIdRoute = VerifyApplicationIdRouteImport.update({
+  id: '/verify/$applicationId',
+  path: '/verify/$applicationId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiApprovalPackApplicationIdRoute =
   ApiApprovalPackApplicationIdRouteImport.update({
     id: '/api/approval-pack/$applicationId',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
+  '/verify/$applicationId': typeof VerifyApplicationIdRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/storage/$': typeof ApiStorageSplatRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
+  '/verify/$applicationId': typeof VerifyApplicationIdRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/storage/$': typeof ApiStorageSplatRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
+  '/verify/$applicationId': typeof VerifyApplicationIdRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/storage/$': typeof ApiStorageSplatRoute
@@ -179,6 +188,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
+    | '/verify/$applicationId'
     | '/api/approval-pack/$applicationId'
     | '/api/auth/$'
     | '/api/storage/$'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
+    | '/verify/$applicationId'
     | '/api/approval-pack/$applicationId'
     | '/api/auth/$'
     | '/api/storage/$'
@@ -215,6 +226,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
+    | '/verify/$applicationId'
     | '/api/approval-pack/$applicationId'
     | '/api/auth/$'
     | '/api/storage/$'
@@ -234,6 +246,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiEndingNoticesRoute: typeof ApiEndingNoticesRoute
   ApplySlotIdRoute: typeof ApplySlotIdRoute
+  VerifyApplicationIdRoute: typeof VerifyApplicationIdRoute
   ApiApprovalPackApplicationIdRoute: typeof ApiApprovalPackApplicationIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiStorageSplatRoute: typeof ApiStorageSplatRoute
@@ -332,6 +345,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApplySlotIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verify/$applicationId': {
+      id: '/verify/$applicationId'
+      path: '/verify/$applicationId'
+      fullPath: '/verify/$applicationId'
+      preLoaderRoute: typeof VerifyApplicationIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/approval-pack/$applicationId': {
       id: '/api/approval-pack/$applicationId'
       path: '/api/approval-pack/$applicationId'
@@ -370,6 +390,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiEndingNoticesRoute: ApiEndingNoticesRoute,
   ApplySlotIdRoute: ApplySlotIdRoute,
+  VerifyApplicationIdRoute: VerifyApplicationIdRoute,
   ApiApprovalPackApplicationIdRoute: ApiApprovalPackApplicationIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiStorageSplatRoute: ApiStorageSplatRoute,

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { RequireAuth } from "@/components/app-shell";
 import { PermitHistory } from "@/components/permit-history";
+import { DigitalPermit } from "@/components/digital-permit";
 import { DocButton, DownloadButton, StoredFile } from "@/components/file-bits";
 import { Spinner } from "@/components/spinner";
 import { listMyApplications, sendReceipt, type MyApplication } from "@/lib/parkpass/api";
@@ -213,6 +214,9 @@ function ApplicationCard({
         <span className={`stamp stamp-${row.status}`}>{statusText(row.status, t)}</span>
       </div>
       {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
+      {row.status === "accepted" && row.paymentStatus === "paid" && !row.purgedAt ? (
+        <DigitalPermit row={row} />
+      ) : null}
       <PermitHistory events={row.events} />
       <p className="meta-line">
         {row.vehiclePlate} · {row.vehicleModel} · {row.vehicleColor}

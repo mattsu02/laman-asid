@@ -608,6 +608,109 @@ export const listGatePermits = createServerFn({ method: "GET" })
     };
   });
 
+export type PermitCheckStatus =
+  | "valid"
+  | "not_started"
+  | "expired"
+  | "unpaid"
+  | "not_approved"
+  | "not_found";
+
+export type PermitCheck = {
+  status: PermitCheckStatus;
+  fullName: string;
+  vehiclePlate: string;
+  vehicleModel: string;
+  vehicleColor: string;
+  bay: string;
+  startDate: string;
+  endDate: string;
+  today: string;
+};
+
+/**
+ * Staff-only lookup behind the QR code on a student's digital permit. Decides
+ * validity from today's date in Kuala Lumpur, so it is right even before the
+ * nightly job has closed expired permits.
+ */
+export const checkPermit = createServerFn({ method: "GET" })
+  .validator((input: unknown) => {
+    const id = (input as { id?: unknown } | null)?.id;
+    if (typeof id !== "string" || !/^[A-Za-z0-9-]{1,80}$/.test(id)) {
+      return { id: "" };
+    }
+    return { id };
+  })
+  .middleware([authMiddleware])
+  .handler(async ({ context, data }): Promise<PermitCheck> => {
+    const sql = await getSql();
+    await requireStaff(sql, context.userId);
+    const todayRows = await sql<{ today: string }>`
+      select (timezone('Asia/Kuala_Lumpur', now()))::date::text as today
+    `;
+    const today = todayRows[0]?.today ?? "";
+    const empty: PermitCheck = {
+      status: "not_found",
+      fullName: "",
+      vehiclePlate: "",
+      vehicleModel: "",
+      vehicleColor: "",
+      bay: "",
+      startDate: "",
+      endDate: "",
+      today,
+    };
+    if (!data.id) return empty;
+    const rows = await sql<{
+      status: string;
+      payment_status: string;
+      purged_at: string | null;
+      full_name: string | null;
+      vehicle_plate: string | null;
+      vehicle_model: string | null;
+      vehicle_color: string | null;
+      bay: string | null;
+      start_date: string | null;
+      end_date: string | null;
+    }>`
+      select
+        a.status,
+        a.payment_status,
+        a.purged_at::text as purged_at,
+        a.full_name,
+        a.vehicle_plate,
+        a.vehicle_model,
+        a.vehicle_color,
+        case when s.code is null then null else z.name || ' · ' || s.code end as bay,
+        a.start_date::text as start_date,
+        a.end_date::text as end_date
+      from applications a
+      left join slots s on s.id = a.slot_id
+      left join zones z on z.id = s.zone_id
+      where a.id = ${data.id}
+    `;
+    const row = rows[0];
+    if (!row) return empty;
+    const details: PermitCheck = {
+      ...empty,
+      fullName: row.full_name ?? "",
+      vehiclePlate: row.vehicle_plate ?? "",
+      vehicleModel: row.vehicle_model ?? "",
+      vehicleColor: row.vehicle_color ?? "",
+      bay: row.bay ?? "",
+      startDate: row.start_date ?? "",
+      endDate: row.end_date ?? "",
+    };
+    let status: PermitCheckStatus;
+    if (row.purged_at || row.status === "ended") status = "expired";
+    else if (row.status !== "accepted") status = "not_approved";
+    else if (row.payment_status !== "paid") status = "unpaid";
+    else if (details.endDate && details.endDate < today) status = "expired";
+    else if (details.startDate && details.startDate > today) status = "not_started";
+    else status = "valid";
+    return { ...details, status };
+  });
+
 export const reviewApplication = createServerFn({ method: "POST" })
   .validator((input: unknown) => {
     if (!input || typeof input !== "object") throw new Error("Application not found");

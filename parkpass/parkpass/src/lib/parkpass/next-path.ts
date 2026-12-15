@@ -31,8 +31,18 @@ function safeAbsolute(raw: string): string {
   }
 }
 
+function isSignInPage(raw: string): boolean {
+  const value = raw.startsWith("http://") || raw.startsWith("https://") ? safeAbsolute(raw) : raw;
+  const path = value.split(/[?#]/)[0] ?? value;
+  return path.startsWith("/login") || path.startsWith("/continue");
+}
+
 export function stashNext(raw: string | null | undefined) {
   if (typeof window === "undefined") return;
+  // A protected page re-renders once more while the router is already moving
+  // to /login. Saving /login then would wipe the page the person was trying to
+  // reach, so sign-in pages never replace a saved destination.
+  if (raw && isSignInPage(raw)) return;
   latch = null;
   const next = safeNext(raw);
   if (next === "/") window.sessionStorage.removeItem(KEY);

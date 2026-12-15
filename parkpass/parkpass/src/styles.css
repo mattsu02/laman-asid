@@ -1496,3 +1496,59 @@ html[data-theme="dark"] .icon-btn:hover { background: #3a1c1c; }
   text-align: right;
   font-size: 0.875rem;
 }
+
+/* Digital permit (My applications) */
+.live-permit { margin: 0.4rem 0 0.6rem; max-width: 22rem; }
+.live-permit .permit { transform: none; }
+.permit-live {
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: #0b6e6a;
+  color: #ffffff;
+}
+.permit-qr { display: flex; justify-content: center; margin-top: 1rem; }
+.permit-qr img,
+.permit-qr-blank {
+  width: 10rem;
+  height: 10rem;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  padding: 0.4rem;
+  box-sizing: content-box;
+}
+.permit-note { margin-top: 0.6rem; font-size: 0.82rem; }
+
+/* Staff permit check (/verify/:id) */
+.verify-page { max-width: 30rem; margin: 0 auto; }
+.verify-banner {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  border-radius: 1.1rem;
+  padding: 1.1rem 1.2rem;
+  border: 2px solid;
+}
+.verify-banner h1 { margin: 0.1rem 0 0.2rem; font-size: 1.7rem; }
+.verify-banner p { margin: 0; }
+.verify-banner.is-ok { background: #e5f8f6; border-color: #0f9f9a; color: #0b4f4c; }
+.verify-banner.is-bad { background: #fdecec; border-color: #d64545; color: #7a1d1d; }
+.verify-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 999px;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+.verify-banner.is-ok .verify-mark { background: #0f9f9a; }
+.verify-banner.is-bad .verify-mark { background: #d64545; }
+.verify-permit { transform: none; padding-top: 1.2rem; }
+html[data-theme="dark"] .verify-banner.is-ok { background: #123330; color: #b9f3ee; }
+html[data-theme="dark"] .verify-banner.is-bad { background: #3a1616; color: #ffcdcd; }

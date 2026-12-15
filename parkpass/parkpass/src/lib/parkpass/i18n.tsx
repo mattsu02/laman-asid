@@ -102,6 +102,25 @@ export type Copy = {
   passwordShortTitle: string;
   passwordShort: string;
   signInFail: string;
+  permitTitle: string;
+  permitValid: string;
+  permitStarts: (date: string) => string;
+  permitShow: string;
+  permitHolder: string;
+  permitBay: string;
+  permitValidFrom: string;
+  permitValidUntil: string;
+  permitVehicle: string;
+  verifyTitle: string;
+  verifyValid: string;
+  verifyNotStarted: string;
+  verifyExpired: string;
+  verifyUnpaid: string;
+  verifyNotApproved: string;
+  verifyNotFound: string;
+  verifyCheckPlate: string;
+  verifyToday: (date: string) => string;
+  verifyOpenGate: string;
   forgotLink: string;
   forgotTitle: string;
   forgotLede: string;
@@ -436,6 +455,25 @@ const en: Copy = {
   passwordShortTitle: "Password too short",
   passwordShort: "Use at least 8 characters.",
   signInFail: "Could not sign in",
+  permitTitle: "Digital permit",
+  permitValid: "Valid",
+  permitStarts: (date) => `Starts ${date}`,
+  permitShow: "Show this QR code to the guard if asked. Keep the plate on the permit matching your car.",
+  permitHolder: "Holder",
+  permitBay: "Bay",
+  permitValidFrom: "Valid from",
+  permitValidUntil: "Valid until",
+  permitVehicle: "Vehicle",
+  verifyTitle: "Permit check",
+  verifyValid: "Valid permit",
+  verifyNotStarted: "Not valid yet",
+  verifyExpired: "Expired",
+  verifyUnpaid: "Not paid",
+  verifyNotApproved: "Not approved",
+  verifyNotFound: "No permit found",
+  verifyCheckPlate: "Check the plate below matches the car.",
+  verifyToday: (date) => `Checked against today, ${date}.`,
+  verifyOpenGate: "Open gate list",
   forgotLink: "Forgot password?",
   forgotTitle: "Reset your password",
   forgotLede: "Enter the email you signed up with. We'll send you a link to choose a new password.",
@@ -770,6 +808,25 @@ const ms: Copy = {
   passwordShortTitle: "Kata laluan terlalu pendek",
   passwordShort: "Gunakan sekurang-kurangnya 8 aksara.",
   signInFail: "Tidak dapat log masuk",
+  permitTitle: "Permit digital",
+  permitValid: "Sah",
+  permitStarts: (date) => `Bermula ${date}`,
+  permitShow: "Tunjukkan kod QR ini kepada pengawal jika diminta. Pastikan nombor plat pada permit sama dengan kereta anda.",
+  permitHolder: "Pemegang",
+  permitBay: "Petak",
+  permitValidFrom: "Sah dari",
+  permitValidUntil: "Sah hingga",
+  permitVehicle: "Kenderaan",
+  verifyTitle: "Semakan permit",
+  verifyValid: "Permit sah",
+  verifyNotStarted: "Belum sah",
+  verifyExpired: "Tamat tempoh",
+  verifyUnpaid: "Belum dibayar",
+  verifyNotApproved: "Tidak diluluskan",
+  verifyNotFound: "Permit tidak dijumpai",
+  verifyCheckPlate: "Pastikan nombor plat di bawah sama dengan kereta.",
+  verifyToday: (date) => `Disemak berdasarkan hari ini, ${date}.`,
+  verifyOpenGate: "Buka senarai pintu",
   forgotLink: "Lupa kata laluan?",
   forgotTitle: "Tetapkan semula kata laluan",
   forgotLede: "Masukkan e-mel yang anda gunakan semasa mendaftar. Kami akan hantar pautan untuk memilih kata laluan baharu.",
