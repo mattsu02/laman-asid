@@ -102,6 +102,24 @@ export type Copy = {
   passwordShortTitle: string;
   passwordShort: string;
   signInFail: string;
+  forgotLink: string;
+  forgotTitle: string;
+  forgotLede: string;
+  sendResetLink: string;
+  resetSentTitle: string;
+  resetSent: string;
+  resetTitle: string;
+  resetLede: string;
+  newPassword: string;
+  confirmPassword: string;
+  passwordsDiffer: string;
+  savePassword: string;
+  resetDoneTitle: string;
+  resetDone: string;
+  resetBadTitle: string;
+  resetBad: string;
+  requestNewLink: string;
+  verifySent: string;
   createFail: string;
   accountCreated: string;
   signedIn: string;
@@ -418,6 +436,24 @@ const en: Copy = {
   passwordShortTitle: "Password too short",
   passwordShort: "Use at least 8 characters.",
   signInFail: "Could not sign in",
+  forgotLink: "Forgot password?",
+  forgotTitle: "Reset your password",
+  forgotLede: "Enter the email you signed up with. We'll send you a link to choose a new password.",
+  sendResetLink: "Send reset link",
+  resetSentTitle: "Check your email",
+  resetSent: "If an account uses that email, a reset link is on its way. It works for 1 hour. Check your spam folder too.",
+  resetTitle: "Choose a new password",
+  resetLede: "Use at least 8 characters. You'll be signed out on your other devices.",
+  newPassword: "New password",
+  confirmPassword: "Confirm new password",
+  passwordsDiffer: "The two passwords don't match.",
+  savePassword: "Save new password",
+  resetDoneTitle: "Password changed",
+  resetDone: "Sign in with your new password.",
+  resetBadTitle: "This link doesn't work",
+  resetBad: "The reset link has expired or was already used. Ask for a new one.",
+  requestNewLink: "Send a new link",
+  verifySent: "We sent a confirmation link to your email. Please open it within 24 hours.",
   createFail: "Could not create the account",
   accountCreated: "Account created",
   signedIn: "Signed in",
@@ -734,6 +770,24 @@ const ms: Copy = {
   passwordShortTitle: "Kata laluan terlalu pendek",
   passwordShort: "Gunakan sekurang-kurangnya 8 aksara.",
   signInFail: "Tidak dapat log masuk",
+  forgotLink: "Lupa kata laluan?",
+  forgotTitle: "Tetapkan semula kata laluan",
+  forgotLede: "Masukkan e-mel yang anda gunakan semasa mendaftar. Kami akan hantar pautan untuk memilih kata laluan baharu.",
+  sendResetLink: "Hantar pautan",
+  resetSentTitle: "Semak e-mel anda",
+  resetSent: "Jika ada akaun dengan e-mel itu, pautan sedang dihantar. Ia sah selama 1 jam. Semak juga folder spam.",
+  resetTitle: "Pilih kata laluan baharu",
+  resetLede: "Gunakan sekurang-kurangnya 8 aksara. Anda akan dilog keluar pada peranti lain.",
+  newPassword: "Kata laluan baharu",
+  confirmPassword: "Sahkan kata laluan baharu",
+  passwordsDiffer: "Kedua-dua kata laluan tidak sama.",
+  savePassword: "Simpan kata laluan",
+  resetDoneTitle: "Kata laluan ditukar",
+  resetDone: "Log masuk dengan kata laluan baharu anda.",
+  resetBadTitle: "Pautan ini tidak sah",
+  resetBad: "Pautan telah tamat tempoh atau sudah digunakan. Minta pautan baharu.",
+  requestNewLink: "Hantar pautan baharu",
+  verifySent: "Kami telah menghantar pautan pengesahan ke e-mel anda. Sila bukanya dalam masa 24 jam.",
   createFail: "Akaun tidak dapat dicipta",
   accountCreated: "Akaun dicipta",
   signedIn: "Sudah log masuk",

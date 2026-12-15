@@ -37,6 +37,7 @@ import { randomBytes } from "node:crypto";
 import { Pool } from "pg";
 import { ensureDbReady, getPglite } from "../db";
 import { emailAndPasswordEnabled } from "./email-password";
+import { sendPasswordResetMail, sendVerificationMail } from "../parkpass/auth-mail.server";
 import { GATE_PROVIDER_ID, gateIdentitySessions } from "./gate-session.server";
 import { GROK_PROVIDERS } from "./providers";
 import { pgliteDialect } from "./pglite-dialect";
@@ -216,7 +217,24 @@ export const auth = betterAuth({
   session: { cookieCache: { enabled: true, maxAge: 300 } },
 
   // Local email/password — toggled only via `./email-password` (not a plugin).
-  ...(emailAndPasswordEnabled ? { emailAndPassword: { enabled: true } } : {}),
+  // ParkPass: password reset by email, and a confirmation email on sign-up
+  // (not required to sign in, so existing accounts keep working).
+  ...(emailAndPasswordEnabled
+    ? {
+        emailAndPassword: {
+          enabled: true,
+          resetPasswordTokenExpiresIn: 60 * 60,
+          revokeSessionsOnPasswordReset: true,
+          sendResetPassword: ({ user, url }) => sendPasswordResetMail({ user, url }),
+        },
+        emailVerification: {
+          sendOnSignUp: true,
+          autoSignInAfterVerification: true,
+          expiresIn: 60 * 60 * 24,
+          sendVerificationEmail: ({ user, url }) => sendVerificationMail({ user, url }),
+        },
+      }
+    : {}),
 
   // Direct Google sign-in for the deployed app. Set GOOGLE_CLIENT_ID and
   // GOOGLE_CLIENT_SECRET. The redirect URI is {BETTER_AUTH_URL}/api/auth/callback/google.

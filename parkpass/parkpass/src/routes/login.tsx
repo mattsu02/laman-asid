@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute } from "@tanstack/react-router";
 import { authClient } from "@/lib/auth/client";
 import { stashNext } from "@/lib/parkpass/next-path";
 import { Spinner } from "@/components/spinner";
@@ -82,7 +82,7 @@ function LoginPage() {
         setBusy(false);
         return;
       }
-      await alertSuccess(mode === "up" ? t.accountCreated : t.signedIn);
+      await (mode === "up" ? alertSuccess(t.accountCreated, t.verifySent) : alertSuccess(t.signedIn));
       window.location.href = "/continue";
     } catch (err) {
       const text = err instanceof Error ? err.message : t.signInFail;
@@ -132,7 +132,12 @@ function LoginPage() {
             required
           />
         </label>
-        {error ? <p className="err">{error}</p> : null}
+        {mode === "in" ? (
+          <p className="muted forgot-line">
+            <Link to="/forgot-password">{t.forgotLink}</Link>
+          </p>
+        ) : null}
+        {error ? <p className="err" role="alert">{error}</p> : null}
         <button type="submit" className="btn btn-ghost" disabled={busy}>
           {busy ? <Spinner /> : null}
           {busy ? t.working : mode === "up" ? t.createAccount : t.signInEmail}

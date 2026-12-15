@@ -14,9 +14,11 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ApplicationsRouteImport } from './routes/applications'
 import { Route as ContinueRouteImport } from './routes/continue'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GateRouteImport } from './routes/gate'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiEndingNoticesRouteImport } from './routes/api/ending-notices'
 import { Route as ApplySlotIdRouteImport } from './routes/apply.$slotId'
@@ -49,6 +51,11 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GateRoute = GateRouteImport.update({
   id: '/gate',
   path: '/gate',
@@ -62,6 +69,11 @@ const LoginRoute = LoginRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -102,9 +114,11 @@ export interface FileRoutesByFullPath {
   '/applications': typeof ApplicationsRoute
   '/continue': typeof ContinueRoute
   '/faq': typeof FaqRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/gate': typeof GateRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
@@ -118,9 +132,11 @@ export interface FileRoutesByTo {
   '/applications': typeof ApplicationsRoute
   '/continue': typeof ContinueRoute
   '/faq': typeof FaqRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/gate': typeof GateRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
@@ -135,9 +151,11 @@ export interface FileRoutesById {
   '/applications': typeof ApplicationsRoute
   '/continue': typeof ContinueRoute
   '/faq': typeof FaqRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/gate': typeof GateRoute
   '/login': typeof LoginRoute
   '/privacy': typeof PrivacyRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
@@ -153,9 +171,11 @@ export interface FileRouteTypes {
     | '/applications'
     | '/continue'
     | '/faq'
+    | '/forgot-password'
     | '/gate'
     | '/login'
     | '/privacy'
+    | '/reset-password'
     | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
@@ -169,9 +189,11 @@ export interface FileRouteTypes {
     | '/applications'
     | '/continue'
     | '/faq'
+    | '/forgot-password'
     | '/gate'
     | '/login'
     | '/privacy'
+    | '/reset-password'
     | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
@@ -185,9 +207,11 @@ export interface FileRouteTypes {
     | '/applications'
     | '/continue'
     | '/faq'
+    | '/forgot-password'
     | '/gate'
     | '/login'
     | '/privacy'
+    | '/reset-password'
     | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
@@ -202,9 +226,11 @@ export interface RootRouteChildren {
   ApplicationsRoute: typeof ApplicationsRoute
   ContinueRoute: typeof ContinueRoute
   FaqRoute: typeof FaqRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   GateRoute: typeof GateRoute
   LoginRoute: typeof LoginRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
   ApiEndingNoticesRoute: typeof ApiEndingNoticesRoute
   ApplySlotIdRoute: typeof ApplySlotIdRoute
@@ -250,6 +276,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gate': {
       id: '/gate'
       path: '/gate'
@@ -269,6 +302,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -322,9 +362,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApplicationsRoute: ApplicationsRoute,
   ContinueRoute: ContinueRoute,
   FaqRoute: FaqRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   GateRoute: GateRoute,
   LoginRoute: LoginRoute,
   PrivacyRoute: PrivacyRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
   ApiEndingNoticesRoute: ApiEndingNoticesRoute,
   ApplySlotIdRoute: ApplySlotIdRoute,
