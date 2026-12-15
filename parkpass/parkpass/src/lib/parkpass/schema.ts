@@ -1,5 +1,9 @@
 import * as z from "zod";
 
+// Don't let zod probe for eval support: the Content-Security-Policy blocks
+// eval, and the probe would log a violation in every visitor's console.
+z.config({ jitless: true });
+
 export const ROLES = ["admin", "viewer", "applicant"] as const;
 export type Role = (typeof ROLES)[number];
 
