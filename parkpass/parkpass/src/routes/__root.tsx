@@ -10,10 +10,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ParkPass" },
+      { title: "Laman ASiD" },
       {
         name: "description",
-        content: "College parking permits for Dahlia and Tualang. See open bays and apply for a slot.",
+        content: "Laman ASiD: parking permits and Ruang Niaga trading lots at Pusat Asasi UiTM Dengkil, in one place.",
       },
       { name: "theme-color", content: "#f7f7f5" },
     ],

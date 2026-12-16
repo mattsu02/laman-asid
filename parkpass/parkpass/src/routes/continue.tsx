@@ -9,8 +9,8 @@ import { useI18n } from "@/lib/parkpass/i18n";
 export const Route = createFileRoute("/continue")({
   head: () =>
     pageMeta(
-      "Finishing sign-in — ParkPass",
-      "ParkPass is finishing your sign-in and sending you back to the page you came from.",
+      "Finishing sign-in — Laman ASiD",
+      "Laman ASiD is finishing your sign-in and sending you back to the page you came from.",
     ),
   component: ContinuePage,
 });
@@ -45,7 +45,7 @@ function ContinuePage() {
   return (
     <section className="state-screen" role="status">
       <Spinner size="lg" />
-      <p className="kicker">ParkPass</p>
+      <p className="kicker">Laman ASiD</p>
       <h1>{t.checking}</h1>
     </section>
   );

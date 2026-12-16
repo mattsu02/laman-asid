@@ -42,7 +42,7 @@ export async function sendApplicantMail(
       socketTimeout: 15_000,
     });
     await transport.sendMail({
-      from: `ParkPass <${user}>`,
+      from: `Laman ASiD <${user}>`,
       to,
       subject,
       text,
@@ -103,7 +103,7 @@ export function mailForReview(action: "accept" | "reject" | "mark_paid", row: Ma
         "Your parking application was not accepted.",
         who(row),
         "",
-        "You can submit a new application from the ParkPass site.",
+        "You can submit a new application from the Laman ASiD site.",
         link,
       ].join("\n"),
     };

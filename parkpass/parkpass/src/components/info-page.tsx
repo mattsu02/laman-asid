@@ -7,7 +7,7 @@ export function InfoPage({ page }: { page: "faq" | "privacy" | "terms" }) {
   return (
     <article className="info-page stack">
       <header>
-        <p className="kicker">ParkPass</p>
+        <p className="kicker">Laman ASiD</p>
         <h1>{copy.title}</h1>
         <p className="lede">{copy.lede}</p>
       </header>

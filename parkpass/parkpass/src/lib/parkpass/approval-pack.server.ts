@@ -83,7 +83,7 @@ function isHijriLeap(year: number): boolean {
 
 /** Civil Hijri date used on UiTM letters. 15 September 2026 is 3 Rabiulakhir 1448H. */
 function hijriFromCivil(year: number, month: number, day: number): { day: number; month: number; year: number } {
-  let days = gregorianToJd(year, month, day) - 1948439;
+  const days = gregorianToJd(year, month, day) - 1948439;
   const cycle = Math.floor(days / 10631);
   let rem = days - cycle * 10631;
   let hy = cycle * 30 + 1;

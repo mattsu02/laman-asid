@@ -19,6 +19,7 @@ async function sendEndingNotices(request: Request): Promise<Response> {
   const sql = await getSql();
   await sql`select expire_permits()`;
   await sql`select purge_old_application_data()`;
+  await sql`select niaga_purge_orphan_files()`;
   const due = await sql<{
     id: string;
     email: string | null;

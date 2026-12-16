@@ -19,7 +19,7 @@ import { Plate } from "@/components/plate";
 export const Route = createFileRoute("/applications")({
   head: () =>
     pageMeta(
-      "My applications — ParkPass",
+      "My applications — Laman ASiD",
       "Track ongoing, accepted, and rejected parking permits, pay in RM, and download your approval letter.",
     ),
   component: ApplicationsPage,
@@ -121,7 +121,7 @@ function ApplicationsBody() {
         <section className="empty">
           <h2>{t.noneYet}</h2>
           <p>{t.noneYetBody}</p>
-          <Link to="/" className="btn btn-signal">{t.browse}</Link>
+          <Link to="/parkir" className="btn btn-signal">{t.browse}</Link>
         </section>
       ) : visible.length === 0 ? (
         <section className="empty">

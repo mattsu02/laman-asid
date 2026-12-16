@@ -30,7 +30,7 @@ export async function sendPasswordResetMail(data: { user: AuthMailUser; url: str
   const text = [
     greeting(data.user),
     "",
-    "Someone asked to reset the password for your ParkPass account.",
+    "Someone asked to reset the password for your Laman ASiD account.",
     "Open this link within 1 hour to choose a new password:",
     data.url,
     "",
@@ -38,26 +38,26 @@ export async function sendPasswordResetMail(data: { user: AuthMailUser; url: str
     "",
     "—",
     "",
-    "Seseorang meminta untuk menetapkan semula kata laluan akaun ParkPass anda.",
+    "Seseorang meminta untuk menetapkan semula kata laluan akaun Laman ASiD anda.",
     "Buka pautan di atas dalam masa 1 jam untuk memilih kata laluan baharu.",
     "Jika ini bukan anda, abaikan e-mel ini. Kata laluan anda tidak berubah.",
   ].join("\n");
-  await deliver("password reset", data.user, "Reset your ParkPass password", text, data.url);
+  await deliver("password reset", data.user, "Reset your Laman ASiD password", text, data.url);
 }
 
 export async function sendVerificationMail(data: { user: AuthMailUser; url: string }) {
   const text = [
     greeting(data.user),
     "",
-    "Please confirm this email address for your ParkPass account:",
+    "Please confirm this email address for your Laman ASiD account:",
     data.url,
     "",
-    "The link works for 24 hours. If you didn't create a ParkPass account, ignore this email.",
+    "The link works for 24 hours. If you didn't create a Laman ASiD account, ignore this email.",
     "",
     "—",
     "",
-    "Sila sahkan alamat e-mel ini untuk akaun ParkPass anda menggunakan pautan di atas.",
-    "Pautan sah selama 24 jam. Jika anda tidak membuat akaun ParkPass, abaikan e-mel ini.",
+    "Sila sahkan alamat e-mel ini untuk akaun Laman ASiD anda menggunakan pautan di atas.",
+    "Pautan sah selama 24 jam. Jika anda tidak membuat akaun Laman ASiD, abaikan e-mel ini.",
   ].join("\n");
-  await deliver("verification", data.user, "Confirm your ParkPass email", text, data.url);
+  await deliver("verification", data.user, "Confirm your Laman ASiD email", text, data.url);
 }

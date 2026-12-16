@@ -2,7 +2,18 @@ import { getBearerToken } from "@/lib/auth/client";
 import { previewPathPrefix } from "@/lib/preview-path-prefix";
 import { MAX_UPLOAD_BYTES } from "@/lib/parkpass/limits";
 
-export type UploadKind = "licence" | "insurance" | "road_tax" | "ic" | "receipt" | "letter" | "qr" | "bay";
+export type UploadKind =
+  | "licence"
+  | "insurance"
+  | "road_tax"
+  | "ic"
+  | "receipt"
+  | "letter"
+  | "qr"
+  | "bay"
+  | "niaga_receipt"
+  | "niaga_document"
+  | "niaga_typhoid";
 
 const MAX_IMAGE_EDGE = 2000;
 const SHRINK_ABOVE_BYTES = 1.2 * 1024 * 1024;

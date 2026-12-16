@@ -12,7 +12,7 @@ import { Plate } from "@/components/plate";
 export const Route = createFileRoute("/gate")({
   head: () =>
     pageMeta(
-      "Gate list — ParkPass",
+      "Gate list — Laman ASiD",
       "Paid parking permits currently allowed through the barrier: name, plate, bay, and end date.",
     ),
   component: GateRoute,

@@ -8,8 +8,8 @@ import { useI18n } from "@/lib/parkpass/i18n";
 export const Route = createFileRoute("/forgot-password")({
   head: () =>
     pageMeta(
-      "Reset your password — ParkPass",
-      "Get a link by email to choose a new ParkPass password.",
+      "Reset your password — Laman ASiD",
+      "Get a link by email to choose a new Laman ASiD password.",
     ),
   component: ForgotPasswordPage,
 });
@@ -40,7 +40,7 @@ function ForgotPasswordPage() {
   if (sent) {
     return (
       <section className="ticket stack" role="status">
-        <p className="kicker">ParkPass</p>
+        <p className="kicker">Laman ASiD</p>
         <h1>{t.resetSentTitle}</h1>
         <p className="lede">{t.resetSent}</p>
         <Link to="/login" className="btn btn-ghost">
@@ -52,7 +52,7 @@ function ForgotPasswordPage() {
 
   return (
     <section className="ticket stack">
-      <p className="kicker">ParkPass</p>
+      <p className="kicker">Laman ASiD</p>
       <h1>{t.forgotTitle}</h1>
       <p className="lede">{t.forgotLede}</p>
       <form className="stack" onSubmit={onSubmit}>

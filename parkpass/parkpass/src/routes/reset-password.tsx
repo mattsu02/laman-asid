@@ -13,8 +13,8 @@ export const Route = createFileRoute("/reset-password")({
   }),
   head: () =>
     pageMeta(
-      "Choose a new password — ParkPass",
-      "Set a new password for your ParkPass account.",
+      "Choose a new password — Laman ASiD",
+      "Set a new password for your Laman ASiD account.",
     ),
   component: ResetPasswordPage,
 });
@@ -59,7 +59,7 @@ function ResetPasswordPage() {
   if (bad) {
     return (
       <section className="ticket stack" role="alert">
-        <p className="kicker">ParkPass</p>
+        <p className="kicker">Laman ASiD</p>
         <h1>{t.resetBadTitle}</h1>
         <p className="lede">{t.resetBad}</p>
         <Link to="/forgot-password" className="btn btn-signal">
@@ -71,7 +71,7 @@ function ResetPasswordPage() {
 
   return (
     <section className="ticket stack">
-      <p className="kicker">ParkPass</p>
+      <p className="kicker">Laman ASiD</p>
       <h1>{t.resetTitle}</h1>
       <p className="lede">{t.resetLede}</p>
       <form className="stack" onSubmit={onSubmit}>

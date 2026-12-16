@@ -3,13 +3,13 @@ const KEY = "parkpass:next";
 let latch: { value: string; at: number } | null = null;
 
 export function safeNext(raw: string | null | undefined): string {
-  if (!raw) return "/";
+  if (!raw) return "/laman";
   const value = raw.startsWith("http://") || raw.startsWith("https://")
     ? safeAbsolute(raw)
     : raw;
-  if (!value.startsWith("/")) return "/";
-  if (value.startsWith("//") || value.startsWith("/\\")) return "/";
-  if (value.includes("://") || value.includes("\\")) return "/";
+  if (!value.startsWith("/")) return "/laman";
+  if (value.startsWith("//") || value.startsWith("/\\")) return "/laman";
+  if (value.includes("://") || value.includes("\\")) return "/laman";
   const path = value.split(/[?#]/)[0] ?? value;
   if (
     path.startsWith("/login") ||
@@ -17,7 +17,7 @@ export function safeNext(raw: string | null | undefined): string {
     path.startsWith("/api") ||
     path.startsWith("/auth")
   ) {
-    return "/";
+    return "/laman";
   }
   return value;
 }
@@ -27,7 +27,7 @@ function safeAbsolute(raw: string): string {
     const url = new URL(raw);
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
-    return "/";
+    return "/laman";
   }
 }
 
@@ -45,12 +45,12 @@ export function stashNext(raw: string | null | undefined) {
   if (raw && isSignInPage(raw)) return;
   latch = null;
   const next = safeNext(raw);
-  if (next === "/") window.sessionStorage.removeItem(KEY);
+  if (next === "/laman") window.sessionStorage.removeItem(KEY);
   else window.sessionStorage.setItem(KEY, next);
 }
 
 export function consumeNext(): string {
-  if (typeof window === "undefined") return "/";
+  if (typeof window === "undefined") return "/laman";
   const now = Date.now();
   if (latch && now - latch.at < 2000) return latch.value;
   const value = safeNext(window.sessionStorage.getItem(KEY));

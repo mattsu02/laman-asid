@@ -14,7 +14,7 @@ export const Route = createFileRoute("/login")({
   },
   head: () =>
     pageMeta(
-      "Sign in — ParkPass",
+      "Sign in — Laman ASiD",
       "Sign in with Google or email to apply for a college parking permit.",
     ),
   component: LoginPage,

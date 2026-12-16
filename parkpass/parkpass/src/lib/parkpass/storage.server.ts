@@ -6,6 +6,13 @@ import { parkpassMessage } from "./schema";
 
 const DOC_KINDS = new Set(["licence", "insurance", "road_tax", "ic", "receipt"]);
 
+/** Ruang Niaga uploads: niaga/<owner>/<folder>/<file>. See migrations/0012_niaga.sql. */
+const NIAGA_KINDS: Record<string, string> = {
+  niaga_receipt: "receipt",
+  niaga_document: "document",
+  niaga_typhoid: "typhoid",
+};
+
 function jsonError(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
@@ -166,6 +173,8 @@ async function storeUpload(request: Request, userId: string): Promise<Response> 
     const slotId = String(form.get("slotId") ?? "");
     if (!/^[A-Za-z0-9_-]{1,80}$/.test(slotId)) return jsonError("Bay not found", 404);
     path = `bays/${slotId}`;
+  } else if (Object.hasOwn(NIAGA_KINDS, kind)) {
+    path = `niaga/${userId}/${NIAGA_KINDS[kind]}/${crypto.randomUUID()}-${safeName(file.name)}`;
   } else if (DOC_KINDS.has(kind)) {
     if (mime !== "application/pdf" && !mime.startsWith("image/")) {
       return jsonError("Upload a PDF or an image", 400);

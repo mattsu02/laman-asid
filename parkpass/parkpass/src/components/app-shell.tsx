@@ -5,6 +5,7 @@ import { footerCopy } from "@/lib/parkpass/footer-copy";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState, type AppUser } from "@/lib/auth/use-current-user";
 import { bootstrapMe } from "@/lib/parkpass/api";
+import { niagaMe } from "@/lib/niaga/api";
 import { stashNext } from "@/lib/parkpass/next-path";
 import { Spinner } from "@/components/spinner";
 import { applicantGuide, guideSeen, isNewAccount } from "@/lib/parkpass/guide";
@@ -51,9 +52,7 @@ export function MeProvider({ children }: { children: ReactNode }) {
         const message = err instanceof Error ? err.message : "";
         setRole(null);
         setSessionError(
-          message === "Unauthorized" || message.includes("Unauthorized")
-            ? "expired"
-            : "load",
+          message === "Unauthorized" || message.includes("Unauthorized") ? "expired" : "load",
         );
       })
       .finally(() => {
@@ -86,67 +85,181 @@ export function useMe() {
   return value;
 }
 
+type Module = "home" | "parkir" | "niaga" | "none";
+
+/** Which module a path belongs to. The module decides the accent colour. */
+export function moduleOf(pathname: string): Module {
+  if (pathname === "/laman") return "home";
+  if (pathname.startsWith("/niaga")) return "niaga";
+  if (
+    pathname === "/parkir" ||
+    pathname === "/applications" ||
+    pathname.startsWith("/admin") ||
+    pathname === "/gate" ||
+    pathname.startsWith("/verify")
+  ) {
+    return "parkir";
+  }
+  return "none";
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { role, authPending, mePending, user } = useMe();
   const { t, lang, setLang } = useI18n();
   const staff = role === "admin" || role === "viewer";
+  const module = moduleOf(pathname);
+  const niagaStaff = useNiagaStaff(user?.id ?? null);
+  const ms = lang === "ms";
 
   useEffect(() => {
+    document.body.dataset.module = module;
+  }, [module]);
+
+  useEffect(() => {
+    if (pathname !== "/parkir") return;
     if (authPending || !user || mePending || !role || staff) return;
     if (!isNewAccount(user.createdAt) || guideSeen(user.id)) return;
     void applicantGuide(t, user.id);
-  }, [authPending, mePending, user, role, staff, t]);
+  }, [pathname, authPending, mePending, user, role, staff, t]);
+
+  const here = (match: boolean) => (match ? "page" : undefined);
 
   return (
     <div className="shell">
-      <a href="#main" className="skip-link">{t.skipToContent}</a>
+      <a href="#main" className="skip-link">
+        {t.skipToContent}
+      </a>
       <header className="topbar">
         <Link to="/" className="brand">
-          <img src="/logo.png" alt="" className="brand-logo" />
+          <img src="/logo.png" alt="" className="brand-logo" width={36} height={36} />
           <span>
-            <span className="brand-word">ParkPass</span>
+            <span className="brand-word">Laman ASiD</span>
             <small>{t.brandSub}</small>
           </span>
         </Link>
-        <nav className="nav" aria-label="Primary">
-          <Link to="/" aria-current={pathname === "/" ? "page" : undefined}>
-            {t.navApply}
-          </Link>
-          <Link
-            to="/applications"
-            aria-current={pathname === "/applications" ? "page" : undefined}
-          >
-            {t.navApps}
-          </Link>
-          {staff ? (
-            <Link to="/admin" aria-current={pathname.startsWith("/admin") ? "page" : undefined}>
-              {t.navStaff}
+        <nav className="nav" aria-label={ms ? "Modul" : "Modules"}>
+          {user ? (
+            <Link to="/laman" aria-current={here(module === "home")}>
+              {ms ? "Laman saya" : "My page"}
             </Link>
           ) : null}
-          {staff ? (
-            <Link to="/gate" aria-current={pathname === "/gate" ? "page" : undefined}>
-              {t.navGate}
-            </Link>
-          ) : (
-            <button type="button" className="nav-help" onClick={() => void applicantGuide(t)}>
-              {t.navHelp}
-            </button>
-          )}
+          <Link to="/parkir" aria-current={here(module === "parkir")} className="mod-link">
+            <span className="mod-dot is-parkir" aria-hidden="true" />
+            {ms ? "Parkir" : "Parking"}
+          </Link>
+          <Link to="/niaga" aria-current={here(module === "niaga")} className="mod-link">
+            <span className="mod-dot is-niaga" aria-hidden="true" />
+            Ruang Niaga
+          </Link>
         </nav>
         <div className="account">
           <ThemeSwitch />
           <div className="lang-switch" role="group" aria-label={t.language}>
-            <button type="button" className={lang === "en" ? "is-on" : ""} onClick={() => setLang("en")}>EN</button>
-            <button type="button" className={lang === "ms" ? "is-on" : ""} onClick={() => setLang("ms")}>BM</button>
+            <button
+              type="button"
+              aria-pressed={lang === "ms"}
+              className={lang === "ms" ? "is-on" : ""}
+              onClick={() => setLang("ms")}
+            >
+              BM
+            </button>
+            <button
+              type="button"
+              aria-pressed={lang === "en"}
+              className={lang === "en" ? "is-on" : ""}
+              onClick={() => setLang("en")}
+            >
+              EN
+            </button>
           </div>
           <AuthSlot />
         </div>
       </header>
-      <main id="main" tabIndex={-1} className="page">{children}</main>
+      {module === "parkir" ? (
+        <nav className="subnav" aria-label={ms ? "Parkir" : "Parking"}>
+          <div className="subnav-inner">
+            <Link
+              to="/parkir"
+              activeOptions={{ exact: true }}
+              aria-current={here(pathname === "/parkir")}
+            >
+              {t.navApply}
+            </Link>
+            <Link to="/applications" aria-current={here(pathname === "/applications")}>
+              {t.navApps}
+            </Link>
+            {staff ? (
+              <Link to="/admin" aria-current={here(pathname.startsWith("/admin"))}>
+                {t.navStaff}
+              </Link>
+            ) : null}
+            {staff ? (
+              <Link to="/gate" aria-current={here(pathname === "/gate")}>
+                {t.navGate}
+              </Link>
+            ) : (
+              <button type="button" className="nav-help" onClick={() => void applicantGuide(t)}>
+                {t.navHelp}
+              </button>
+            )}
+          </div>
+        </nav>
+      ) : null}
+      {module === "niaga" ? (
+        <nav className="subnav" aria-label="Ruang Niaga">
+          <div className="subnav-inner">
+            <Link
+              to="/niaga"
+              activeOptions={{ exact: true }}
+              aria-current={here(pathname === "/niaga")}
+            >
+              {ms ? "Permohonan saya" : "My applications"}
+            </Link>
+            <Link
+              to="/niaga/apply"
+              activeOptions={{ exact: true }}
+              aria-current={here(pathname === "/niaga/apply")}
+            >
+              {ms ? "Mohon tapak" : "Apply for a lot"}
+            </Link>
+            {niagaStaff ? (
+              <Link to="/niaga/admin" aria-current={here(pathname.startsWith("/niaga/admin"))}>
+                {ms ? "Pentadbiran" : "Staff"}
+              </Link>
+            ) : null}
+          </div>
+        </nav>
+      ) : null}
+      <main id="main" tabIndex={-1} className="page">
+        {children}
+      </main>
       <SiteFooter />
     </div>
   );
+}
+
+/** Whether the signed-in person has a Ruang Niaga staff role. */
+function useNiagaStaff(userId: string | null): boolean {
+  const [staff, setStaff] = useState(false);
+  useEffect(() => {
+    if (!userId) {
+      setStaff(false);
+      return;
+    }
+    let cancel = false;
+    niagaMe()
+      .then((me) => {
+        if (!cancel) setStaff(me.role !== "none");
+      })
+      .catch(() => {
+        if (!cancel) setStaff(false);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [userId]);
+  return staff;
 }
 
 function ThemeSwitch() {
@@ -234,7 +347,7 @@ export function Loading({ label }: { label: string }) {
   return (
     <div className="state-screen" role="status">
       <Spinner size="lg" />
-      <p className="kicker">ParkPass</p>
+      <p className="kicker">Laman ASiD</p>
       <h1>{label}</h1>
     </div>
   );
@@ -275,7 +388,7 @@ export function RequireStaff({ children }: { children: ReactNode }) {
       <section className="empty">
         <h2>{t.staffOnlyTitle}</h2>
         <p>{t.staffOnlyBody}</p>
-        <Link to="/" className="btn btn-signal">
+        <Link to="/parkir" className="btn btn-signal">
           {t.backLot}
         </Link>
       </section>

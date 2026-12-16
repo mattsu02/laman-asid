@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/parkpass/schema";
 import { Plate } from "@/components/plate";
 
 export const Route = createFileRoute("/verify/$applicationId")({
-  head: () => pageMeta("Permit check — ParkPass", "Staff check of a ParkPass parking permit."),
+  head: () => pageMeta("Permit check — Laman ASiD", "Staff check of a Laman ASiD parking permit."),
   component: VerifyRoute,
 });
 

@@ -50,13 +50,13 @@ const en: FooterCopy = {
       },
       {
         heading: "How do I change the language?",
-        body: "Use EN or BM at the top of the page. The name ParkPass stays the same.",
+        body: "Use EN or BM at the top of the page. The name Laman ASiD stays the same.",
       },
     ],
   },
   privacy: {
     title: "Security and privacy",
-    lede: "What ParkPass keeps, who can open it, and when it is removed.",
+    lede: "What Laman ASiD keeps, who can open it, and when it is removed.",
     sections: [
       {
         heading: "Your sign-in",
@@ -131,13 +131,13 @@ const ms: FooterCopy = {
       },
       {
         heading: "Bagaimana saya tukar bahasa?",
-        body: "Guna EN atau BM di bahagian atas halaman. Nama ParkPass kekal sama.",
+        body: "Guna EN atau BM di bahagian atas halaman. Nama Laman ASiD kekal sama.",
       },
     ],
   },
   privacy: {
     title: "Keselamatan dan privasi",
-    lede: "Apa yang ParkPass simpan, siapa boleh membukanya, dan bila ia dibuang.",
+    lede: "Apa yang Laman ASiD simpan, siapa boleh membukanya, dan bila ia dibuang.",
     sections: [
       {
         heading: "Log masuk anda",

@@ -20,7 +20,7 @@ function PendingScreen() {
   return (
     <main className="state-screen">
       <Spinner size="lg" />
-      <p className="kicker">ParkPass</p>
+      <p className="kicker">Laman ASiD</p>
       <h1>{t.loadingLot}</h1>
     </main>
   );

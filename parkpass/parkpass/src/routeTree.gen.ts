@@ -16,12 +16,18 @@ import { Route as ContinueRouteImport } from './routes/continue'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GateRouteImport } from './routes/gate'
+import { Route as LamanRouteImport } from './routes/laman'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ParkirRouteImport } from './routes/parkir'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiEndingNoticesRouteImport } from './routes/api/ending-notices'
 import { Route as ApplySlotIdRouteImport } from './routes/apply.$slotId'
+import { Route as NiagaIndexRouteImport } from './routes/niaga.index'
+import { Route as NiagaIdRouteImport } from './routes/niaga.$id'
+import { Route as NiagaAdminRouteImport } from './routes/niaga.admin'
+import { Route as NiagaApplyRouteImport } from './routes/niaga.apply'
 import { Route as VerifyApplicationIdRouteImport } from './routes/verify.$applicationId'
 import { Route as ApiApprovalPackApplicationIdRouteImport } from './routes/api/approval-pack/$applicationId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -62,9 +68,19 @@ const GateRoute = GateRouteImport.update({
   path: '/gate',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LamanRoute = LamanRouteImport.update({
+  id: '/laman',
+  path: '/laman',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParkirRoute = ParkirRouteImport.update({
+  id: '/parkir',
+  path: '/parkir',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -90,6 +106,26 @@ const ApiEndingNoticesRoute = ApiEndingNoticesRouteImport.update({
 const ApplySlotIdRoute = ApplySlotIdRouteImport.update({
   id: '/apply/$slotId',
   path: '/apply/$slotId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NiagaIndexRoute = NiagaIndexRouteImport.update({
+  id: '/niaga/',
+  path: '/niaga/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NiagaIdRoute = NiagaIdRouteImport.update({
+  id: '/niaga/$id',
+  path: '/niaga/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NiagaAdminRoute = NiagaAdminRouteImport.update({
+  id: '/niaga/admin',
+  path: '/niaga/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NiagaApplyRoute = NiagaApplyRouteImport.update({
+  id: '/niaga/apply',
+  path: '/niaga/apply',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyApplicationIdRoute = VerifyApplicationIdRouteImport.update({
@@ -122,13 +158,19 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/gate': typeof GateRoute
+  '/laman': typeof LamanRoute
   '/login': typeof LoginRoute
+  '/parkir': typeof ParkirRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
+  '/niaga/$id': typeof NiagaIdRoute
+  '/niaga/admin': typeof NiagaAdminRoute
+  '/niaga/apply': typeof NiagaApplyRoute
   '/verify/$applicationId': typeof VerifyApplicationIdRoute
+  '/niaga/': typeof NiagaIndexRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/storage/$': typeof ApiStorageSplatRoute
@@ -141,13 +183,19 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/gate': typeof GateRoute
+  '/laman': typeof LamanRoute
   '/login': typeof LoginRoute
+  '/parkir': typeof ParkirRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
+  '/niaga/$id': typeof NiagaIdRoute
+  '/niaga/admin': typeof NiagaAdminRoute
+  '/niaga/apply': typeof NiagaApplyRoute
   '/verify/$applicationId': typeof VerifyApplicationIdRoute
+  '/niaga': typeof NiagaIndexRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/storage/$': typeof ApiStorageSplatRoute
@@ -161,13 +209,19 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/gate': typeof GateRoute
+  '/laman': typeof LamanRoute
   '/login': typeof LoginRoute
+  '/parkir': typeof ParkirRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/api/ending-notices': typeof ApiEndingNoticesRoute
   '/apply/$slotId': typeof ApplySlotIdRoute
+  '/niaga/$id': typeof NiagaIdRoute
+  '/niaga/admin': typeof NiagaAdminRoute
+  '/niaga/apply': typeof NiagaApplyRoute
   '/verify/$applicationId': typeof VerifyApplicationIdRoute
+  '/niaga/': typeof NiagaIndexRoute
   '/api/approval-pack/$applicationId': typeof ApiApprovalPackApplicationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/storage/$': typeof ApiStorageSplatRoute
@@ -182,13 +236,19 @@ export interface FileRouteTypes {
     | '/faq'
     | '/forgot-password'
     | '/gate'
+    | '/laman'
     | '/login'
+    | '/parkir'
     | '/privacy'
     | '/reset-password'
     | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
+    | '/niaga/$id'
+    | '/niaga/admin'
+    | '/niaga/apply'
     | '/verify/$applicationId'
+    | '/niaga/'
     | '/api/approval-pack/$applicationId'
     | '/api/auth/$'
     | '/api/storage/$'
@@ -201,13 +261,19 @@ export interface FileRouteTypes {
     | '/faq'
     | '/forgot-password'
     | '/gate'
+    | '/laman'
     | '/login'
+    | '/parkir'
     | '/privacy'
     | '/reset-password'
     | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
+    | '/niaga/$id'
+    | '/niaga/admin'
+    | '/niaga/apply'
     | '/verify/$applicationId'
+    | '/niaga'
     | '/api/approval-pack/$applicationId'
     | '/api/auth/$'
     | '/api/storage/$'
@@ -220,13 +286,19 @@ export interface FileRouteTypes {
     | '/faq'
     | '/forgot-password'
     | '/gate'
+    | '/laman'
     | '/login'
+    | '/parkir'
     | '/privacy'
     | '/reset-password'
     | '/terms'
     | '/api/ending-notices'
     | '/apply/$slotId'
+    | '/niaga/$id'
+    | '/niaga/admin'
+    | '/niaga/apply'
     | '/verify/$applicationId'
+    | '/niaga/'
     | '/api/approval-pack/$applicationId'
     | '/api/auth/$'
     | '/api/storage/$'
@@ -240,13 +312,19 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GateRoute: typeof GateRoute
+  LamanRoute: typeof LamanRoute
   LoginRoute: typeof LoginRoute
+  ParkirRoute: typeof ParkirRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
   ApiEndingNoticesRoute: typeof ApiEndingNoticesRoute
   ApplySlotIdRoute: typeof ApplySlotIdRoute
+  NiagaIdRoute: typeof NiagaIdRoute
+  NiagaAdminRoute: typeof NiagaAdminRoute
+  NiagaApplyRoute: typeof NiagaApplyRoute
   VerifyApplicationIdRoute: typeof VerifyApplicationIdRoute
+  NiagaIndexRoute: typeof NiagaIndexRoute
   ApiApprovalPackApplicationIdRoute: typeof ApiApprovalPackApplicationIdRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiStorageSplatRoute: typeof ApiStorageSplatRoute
@@ -303,11 +381,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/laman': {
+      id: '/laman'
+      path: '/laman'
+      fullPath: '/laman'
+      preLoaderRoute: typeof LamanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parkir': {
+      id: '/parkir'
+      path: '/parkir'
+      fullPath: '/parkir'
+      preLoaderRoute: typeof ParkirRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -343,6 +435,34 @@ declare module '@tanstack/react-router' {
       path: '/apply/$slotId'
       fullPath: '/apply/$slotId'
       preLoaderRoute: typeof ApplySlotIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/niaga/': {
+      id: '/niaga/'
+      path: '/niaga'
+      fullPath: '/niaga/'
+      preLoaderRoute: typeof NiagaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/niaga/$id': {
+      id: '/niaga/$id'
+      path: '/niaga/$id'
+      fullPath: '/niaga/$id'
+      preLoaderRoute: typeof NiagaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/niaga/admin': {
+      id: '/niaga/admin'
+      path: '/niaga/admin'
+      fullPath: '/niaga/admin'
+      preLoaderRoute: typeof NiagaAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/niaga/apply': {
+      id: '/niaga/apply'
+      path: '/niaga/apply'
+      fullPath: '/niaga/apply'
+      preLoaderRoute: typeof NiagaApplyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify/$applicationId': {
@@ -384,13 +504,19 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GateRoute: GateRoute,
+  LamanRoute: LamanRoute,
   LoginRoute: LoginRoute,
+  ParkirRoute: ParkirRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
   ApiEndingNoticesRoute: ApiEndingNoticesRoute,
   ApplySlotIdRoute: ApplySlotIdRoute,
+  NiagaIdRoute: NiagaIdRoute,
+  NiagaAdminRoute: NiagaAdminRoute,
+  NiagaApplyRoute: NiagaApplyRoute,
   VerifyApplicationIdRoute: VerifyApplicationIdRoute,
+  NiagaIndexRoute: NiagaIndexRoute,
   ApiApprovalPackApplicationIdRoute: ApiApprovalPackApplicationIdRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiStorageSplatRoute: ApiStorageSplatRoute,

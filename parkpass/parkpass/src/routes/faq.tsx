@@ -5,8 +5,8 @@ import { pageMeta } from "@/lib/parkpass/schema";
 export const Route = createFileRoute("/faq")({
   head: () =>
     pageMeta(
-      "Frequently asked questions — ParkPass",
-      "How to apply, pay, see a bay, and receive an approval letter on ParkPass.",
+      "Frequently asked questions — Laman ASiD",
+      "How to apply, pay, see a bay, and receive an approval letter on Laman ASiD.",
     ),
   component: () => <InfoPage page="faq" />,
 });

@@ -41,7 +41,7 @@ export const Route = createFileRoute("/admin")({
   },
   head: () =>
     pageMeta(
-      "Staff desk — ParkPass",
+      "Staff desk — Laman ASiD",
       "Review parking applications, set RM amounts, verify payments, manage bays, and assign roles.",
     ),
   component: AdminPage,
