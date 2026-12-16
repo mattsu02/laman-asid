@@ -1,4 +1,7 @@
 {
+  "regions": [
+    "sin1"
+  ],
   "installCommand": "npm install --omit=dev --no-audit --no-fund",
   "crons": [
     {
