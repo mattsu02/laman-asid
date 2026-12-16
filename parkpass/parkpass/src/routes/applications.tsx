@@ -1,5 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { CheckCircle2, Copy } from "lucide-react";
+import { StatusStamp } from "@/components/status-stamp";
 import { RequireAuth } from "@/components/app-shell";
 import { PermitHistory } from "@/components/permit-history";
 import { DigitalPermit } from "@/components/digital-permit";
@@ -152,7 +154,8 @@ function TabButton({
 }) {
   return (
     <button type="button" role="tab" aria-selected={tab === id} className={tab === id ? "is-on" : ""} onClick={() => setTab(id)}>
-      {label} ({count})
+      {label}
+      <span className="tab-count">{count}</span>
     </button>
   );
 }
@@ -225,7 +228,7 @@ function ApplicationCard({
               ? t.bayReserved
               : t.bayNone}
         </h3>
-        <span className={`stamp stamp-${row.status}`}>{statusText(row.status, t)}</span>
+        <StatusStamp status={row.status} label={statusText(row.status, t)} />
       </div>
       {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
       {permitLive ? <DigitalPermit row={row} /> : null}
@@ -271,6 +274,7 @@ function ApplicationCard({
                   <strong className="acct-no">{PAYMENT.accountNumber}</strong>
                 </span>
                 <button type="button" className="btn btn-ghost" onClick={() => void copyAccount()}>
+                  {copied ? <CheckCircle2 size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
                   {copied ? t.copied : t.copy}
                 </button>
               </p>

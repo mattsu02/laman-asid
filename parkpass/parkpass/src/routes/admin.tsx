@@ -1,3 +1,4 @@
+import { StatusStamp } from "@/components/status-stamp";
 import { Plate } from "@/components/plate";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -506,7 +507,7 @@ function LetterRow({ row }: { row: StaffApplication }) {
           <p className="kicker">{row.slotCode ? `${row.zoneName} · ${row.slotCode}` : t.bayNone}</p>
           <h3>{row.fullName}</h3>
         </div>
-        <span className={`stamp stamp-${row.status}`}>{statusText(row.status, t)}</span>
+        <StatusStamp status={row.status} label={statusText(row.status, t)} />
       </div>
       <p className="meta-line">
         <Plate value={row.vehiclePlate} />
@@ -699,7 +700,7 @@ function ReviewCard({
           <p className="kicker">{row.slotCode ? `${row.zoneName} · ${row.slotCode}` : t.bayNone}</p>
           <h3>{row.fullName}</h3>
         </div>
-        <span className={`stamp stamp-${row.status}`}>{statusText(row.status, t)}</span>
+        <StatusStamp status={row.status} label={statusText(row.status, t)} />
       </div>
       {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
       {endingThisMonth(row.endDate, row.status) ? <p className="notice">{t.endingNotice}</p> : null}

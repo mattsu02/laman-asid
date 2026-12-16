@@ -1,3 +1,4 @@
+import { Check, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { RequireAuth, RequireStaff } from "@/components/app-shell";
@@ -74,7 +75,7 @@ function VerifyPage() {
     <section className="stack verify-page">
       <div className={ok ? "verify-banner is-ok" : "verify-banner is-bad"} role="status">
         <span className="verify-mark" aria-hidden="true">
-          {ok ? "✓" : "✕"}
+          {ok ? <Check size={30} strokeWidth={3} /> : <X size={30} strokeWidth={3} />}
         </span>
         <div>
           <p className="kicker">{t.verifyTitle}</p>

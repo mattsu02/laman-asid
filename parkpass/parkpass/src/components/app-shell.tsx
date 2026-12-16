@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate, useRouterState } from "@tanstack/react-router";
+import { Moon, Sun } from "lucide-react";
 import { footerCopy } from "@/lib/parkpass/footer-copy";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState, type AppUser } from "@/lib/auth/use-current-user";
@@ -99,6 +100,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="shell">
+      <a href="#main" className="skip-link">{t.skipToContent}</a>
       <header className="topbar">
         <Link to="/" className="brand">
           <img src="/logo.png" alt="" className="brand-logo" />
@@ -141,7 +143,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <AuthSlot />
         </div>
       </header>
-      <main className="page">{children}</main>
+      <main id="main" tabIndex={-1} className="page">{children}</main>
       <SiteFooter />
     </div>
   );
@@ -167,24 +169,10 @@ function ThemeSwitch() {
       className={theme === "dark" ? "theme-switch is-dark" : "theme-switch"}
       onClick={toggle}
       aria-pressed={theme === "dark"}
-      aria-label={theme === "dark" ? t.lightMode : t.darkMode}
+      aria-label={t.darkMode}
     >
-      <span className="theme-stars" aria-hidden="true">
-        <i /><i /><i /><i />
-      </span>
       <span className="theme-knob" aria-hidden="true">
-        {theme === "dark" ? (
-          <svg viewBox="0 0 24 24" width="15" height="15">
-            <path fill="#3e4558" d="M15.2 3.2a8.2 8.2 0 1 0 6.4 12.6A6.7 6.7 0 1 1 15.2 3.2z" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 24 24" width="16" height="16">
-            <circle cx="12" cy="12" r="3.4" fill="#3e4558" />
-            <g stroke="#3e4558" strokeWidth="1.7" strokeLinecap="round">
-              <path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.6 1.6M16.6 16.6l1.6 1.6M18.2 5.8l-1.6 1.6M7.4 16.6l-1.6 1.6" />
-            </g>
-          </svg>
-        )}
+        {theme === "dark" ? <Moon size={18} strokeWidth={2} /> : <Sun size={18} strokeWidth={2} />}
       </span>
     </button>
   );
@@ -202,7 +190,10 @@ function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="foot-inner">
-        <p className="foot-copy">{copy.rights}</p>
+        <p className="foot-brand">
+          <img src="/logo.png" alt="" />
+          <span className="foot-copy">{copy.rights}</span>
+        </p>
         <ul className="foot-links">
           {row.map((item) => (
             <li key={item.to}>

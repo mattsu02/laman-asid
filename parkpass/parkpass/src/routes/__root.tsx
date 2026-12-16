@@ -15,7 +15,7 @@ export const Route = createRootRoute({
         name: "description",
         content: "College parking permits for Dahlia and Tualang. See open bays and apply for a slot.",
       },
-      { name: "theme-color", content: "#f6f7f9" },
+      { name: "theme-color", content: "#f7f7f5" },
     ],
     links: [
       { rel: "icon", type: "image/png", href: "/favicon.png" },

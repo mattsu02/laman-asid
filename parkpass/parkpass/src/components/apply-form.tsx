@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "@tanstack/react-router";
+import { Check, CheckCircle2, Circle, ShieldCheck, Upload } from "lucide-react";
 import { useMe } from "@/components/app-shell";
 import { Spinner } from "@/components/spinner";
 import { Plate } from "@/components/plate";
@@ -165,6 +166,9 @@ export function ApplyForm() {
   }
 
   const docsDone = [licence, insurance, roadTax, ic].filter(Boolean).length;
+  const driverDone = Boolean(fullName.trim() && phone.trim() && address.trim());
+  const vehicleDone = Boolean(vehiclePlate.trim() && vehicleModel.trim() && vehicleColor.trim() && startDate && endDate);
+  const docsComplete = docsDone === 4;
 
   return (
     <section className="apply-layout" id="apply">
@@ -175,9 +179,9 @@ export function ApplyForm() {
         </div>
         {!authPending && !user ? <p className="signin-note">{t.signInToKeep}</p> : null}
         {notice ? <p className="err" role="alert">{notice}</p> : null}
-        <section className="step">
-          <h3 className="step-title">
-            <span className="step-no">1</span>
+        <section className={driverDone ? "step is-done" : "step"} id="step-driver" aria-labelledby="step-driver-title">
+          <h3 className="step-title" id="step-driver-title">
+            <StepNo n={1} done={driverDone} />
             <span className="step-copy">
               {t.driver}
               <span className="step-desc">{t.driverDesc}</span>
@@ -201,9 +205,9 @@ export function ApplyForm() {
             </label>
           </div>
         </section>
-        <section className="step">
-          <h3 className="step-title">
-            <span className="step-no">2</span>
+        <section className={vehicleDone ? "step is-done" : "step"} id="step-vehicle" aria-labelledby="step-vehicle-title">
+          <h3 className="step-title" id="step-vehicle-title">
+            <StepNo n={2} done={vehicleDone} />
             <span className="step-copy">
               {t.vehicleDates}
               <span className="step-desc">{t.vehicleDesc}</span>
@@ -237,9 +241,9 @@ export function ApplyForm() {
             </label>
           </div>
         </section>
-        <section className="step">
-          <h3 className="step-title">
-            <span className="step-no">3</span>
+        <section className={docsComplete ? "step is-done" : "step"} id="step-docs" aria-labelledby="step-docs-title">
+          <h3 className="step-title" id="step-docs-title">
+            <StepNo n={3} done={docsComplete} />
             <span className="step-copy">
               {t.documents}
               <span className="step-desc">{t.docsDesc}</span>
@@ -254,13 +258,31 @@ export function ApplyForm() {
         </section>
         <div className="apply-actions">
           <p className="muted">{docsDone === 4 ? t.docsAll : t.docsLeft(4 - docsDone)}</p>
-          <button type="submit" className="btn btn-signal" disabled={busy || authPending}>
+          <button type="submit" className="btn btn-signal btn-lg" disabled={busy || authPending}>
             {busy ? <Spinner /> : null}
             {busy ? `${t.submitting} ${progress}/4` : user ? t.submit : t.signInToSubmit}
           </button>
         </div>
       </form>
       <aside className="apply-side">
+        <div className="side-card progress-card">
+          <h3>{t.progressTitle}</h3>
+          <div
+            className="progress-bar"
+            role="progressbar"
+            aria-label={t.progressTitle}
+            aria-valuemin={0}
+            aria-valuemax={3}
+            aria-valuenow={[driverDone, vehicleDone, docsComplete].filter(Boolean).length}
+          >
+            <span style={{ width: `${([driverDone, vehicleDone, docsComplete].filter(Boolean).length / 3) * 100}%` }} />
+          </div>
+          <ol className="progress-list">
+            <ProgressItem href="#step-driver" label={t.driver} done={driverDone} t={t} />
+            <ProgressItem href="#step-vehicle" label={t.vehicleDates} done={vehicleDone} t={t} />
+            <ProgressItem href="#step-docs" label={`${t.documents} · ${docsDone}/4`} done={docsComplete} t={t} />
+          </ol>
+        </div>
         <PermitPreview
           name={fullName}
           plate={vehiclePlate}
@@ -279,9 +301,43 @@ export function ApplyForm() {
             <strong>{PAYMENT.accountNumber}</strong>
           </div>
         </div>
-        <p className="side-card">{t.keepNote}</p>
+        <p className="side-card"><ShieldCheck size={18} aria-hidden="true" />{t.keepNote}</p>
       </aside>
     </section>
+  );
+}
+
+function StepNo({ n, done }: { n: number; done: boolean }) {
+  return (
+    <span className="step-no" aria-hidden="true">
+      {done ? <Check size={18} strokeWidth={3} /> : n}
+    </span>
+  );
+}
+
+function ProgressItem({
+  href,
+  label,
+  done,
+  t,
+}: {
+  href: string;
+  label: string;
+  done: boolean;
+  t: ReturnType<typeof useI18n>["t"];
+}) {
+  return (
+    <li className={done ? "is-done" : undefined}>
+      <a href={href}>
+        {done ? (
+          <CheckCircle2 className="progress-icon" size={20} aria-hidden="true" />
+        ) : (
+          <Circle className="progress-icon" size={20} aria-hidden="true" />
+        )}
+        <span>{label}</span>
+        <span className="progress-state">{done ? t.progressDone : t.progressTodo}</span>
+      </a>
+    </li>
   );
 }
 
@@ -298,7 +354,7 @@ function FileField({
 }) {
   return (
     <label className={file ? "drop has-file" : "drop"}>
-      <span className="drop-mark" aria-hidden="true">{file ? "✓" : "↑"}</span>
+      <span className="drop-mark" aria-hidden="true">{file ? <Check size={20} strokeWidth={2.5} /> : <Upload size={18} />}</span>
       <span>
         <b>{label}</b>
         <small>{file ? file.name : hint}</small>

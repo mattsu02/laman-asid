@@ -354,6 +354,13 @@ export type Copy = {
   next: string;
   back: string;
   skip: string;
+  skipToContent: string;
+  heroCta: string;
+  heroTrack: string;
+  stepsTitle: string;
+  progressTitle: string;
+  progressDone: string;
+  progressTodo: string;
   gotIt: string;
 };
 
@@ -707,6 +714,13 @@ const en: Copy = {
   next: "Next",
   back: "Back",
   skip: "Skip",
+  skipToContent: "Skip to main content",
+  heroCta: "Start your application",
+  heroTrack: "Track my applications",
+  stepsTitle: "How it works",
+  progressTitle: "Your progress",
+  progressDone: "Done",
+  progressTodo: "To do",
   gotIt: "Got it",
 };
 
@@ -1060,6 +1074,13 @@ const ms: Copy = {
   next: "Seterusnya",
   back: "Kembali",
   skip: "Langkau",
+  skipToContent: "Langkau ke kandungan utama",
+  heroCta: "Mulakan permohonan",
+  heroTrack: "Jejak permohonan saya",
+  stepsTitle: "Cara ia berfungsi",
+  progressTitle: "Kemajuan anda",
+  progressDone: "Selesai",
+  progressTodo: "Belum",
   gotIt: "Faham",
 };
 
