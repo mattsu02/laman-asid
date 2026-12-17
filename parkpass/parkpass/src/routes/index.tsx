@@ -1,5 +1,4 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { MapPin } from "lucide-react";
 import { useMe } from "@/components/app-shell";
 import { useI18n } from "@/lib/parkpass/i18n";
 import { pageMeta } from "@/lib/parkpass/schema";
@@ -15,8 +14,7 @@ export const Route = createFileRoute("/")({
 
 const copy = {
   ms: {
-    place: "Pusat Asasi UiTM, Dengkil",
-    title: "Permit parkir dan tapak niaga, dalam satu laman.",
+    title: "Urusan dokumen kampus, tanpa kerumitan.",
     lede: "Mohon, muat naik dokumen, bayar dan semak keputusan dengan akaun Google anda. Tiada borang kertas.",
     signIn: "Log masuk",
     mine: "Buka Laman saya",
@@ -47,8 +45,7 @@ const copy = {
     ],
   },
   en: {
-    place: "Pusat Asasi UiTM, Dengkil",
-    title: "Parking permits and trading lots, in one place.",
+    title: "Campus paperwork, without the hassle.",
     lede: "Apply, upload documents, pay and check decisions with your Google account. No paper forms.",
     signIn: "Sign in",
     mine: "Open My page",
@@ -88,15 +85,11 @@ function Landing() {
       <section className="landing-hero" aria-labelledby="landing-title">
         <div className="landing-inner">
           <div className="landing-copy">
-            <p className="hero-tag rise r1">
-              <MapPin size={16} aria-hidden="true" />
-              {c.place}
-            </p>
-            <div className="rise r2" key={lang}>
+            <div className="rise r1" key={lang}>
               <h1 id="landing-title">{c.title}</h1>
               <p className="lede">{c.lede}</p>
             </div>
-            <div className="hero-actions rise r3">
+            <div className="hero-actions rise r2">
               {user ? (
                 <Link to="/laman" className="btn btn-light btn-lg">
                   {c.mine}
