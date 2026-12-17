@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { refreshNavBadges } from "@/lib/nav-badges";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { CheckCircle2, Copy } from "lucide-react";
 import { StatusStamp } from "@/components/status-stamp";
@@ -207,6 +208,7 @@ function ApplicationCard({
         return;
       }
       setReceipt(null);
+      void refreshNavBadges();
       await alertSuccess(t.receiptSent, t.receiptSentBody);
       onChange();
     } catch (err) {

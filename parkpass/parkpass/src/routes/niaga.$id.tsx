@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { markNiagaSeen, refreshNavBadges } from "@/lib/nav-badges";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check, Printer, X } from "lucide-react";
 import { RequireAuth } from "@/components/app-shell";
@@ -34,7 +35,15 @@ function StatusPage() {
   useEffect(() => {
     let cancel = false;
     getMyNiaga({ data: { id } })
-      .then((row) => !cancel && setApp(row))
+      .then((row) => {
+        if (cancel) return;
+        setApp(row);
+        if (row && row.status !== "pending") {
+          void markNiagaSeen()
+            .then(() => refreshNavBadges())
+            .catch(() => {});
+        }
+      })
       .catch((err: unknown) => {
         if (cancel) return;
         setApp(null);

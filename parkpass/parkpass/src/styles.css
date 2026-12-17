@@ -1316,6 +1316,45 @@ html[data-theme="dark"] [data-module="niaga"] {
 .mod-dot.is-parkir { background: #f5c518; box-shadow: inset 0 0 0 1px #dcae06; }
 .mod-dot.is-niaga { background: var(--niaga); }
 html[data-theme="dark"] .mod-dot.is-niaga { background: #b18be0; }
+
+/* Red count badges: "something on this tab needs you". One fixed red in both
+   themes so white numbers keep their contrast (4.8:1). */
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.38rem;
+  margin-left: 0.45rem;
+  border-radius: 999px;
+  background: #d92d20;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.mod-label { position: relative; display: inline-flex; align-items: center; }
+.nav-dot {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.6rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: #d92d20;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-badge.is-up { animation: badge-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .nav-dot { animation: badge-pop 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+}
+@keyframes badge-pop {
+  0% { transform: scale(0.4); }
+  100% { transform: scale(1); }
+}
 .subnav {
   border-bottom: 1px solid var(--line);
   background: var(--surface);

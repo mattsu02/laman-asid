@@ -8,6 +8,8 @@ import { bootstrapMe } from "@/lib/parkpass/api";
 import { niagaMe } from "@/lib/niaga/api";
 import { stashNext } from "@/lib/parkpass/next-path";
 import { Spinner } from "@/components/spinner";
+import { NavBadge, NavDot } from "@/components/nav-badge";
+import { useNavBadges } from "@/lib/nav-badges";
 import { applicantGuide, guideSeen, isNewAccount } from "@/lib/parkpass/guide";
 import { useI18n } from "@/lib/parkpass/i18n";
 import type { Role } from "@/lib/parkpass/schema";
@@ -111,6 +113,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const module = moduleOf(pathname);
   const niagaStaff = useNiagaStaff(user?.id ?? null);
   const ms = lang === "ms";
+  const badges = useNavBadges(user?.id ?? null);
+  const parkTotal = badges.parkStaff + badges.parkMine;
+  const niagaTotal = badges.niagaStaff + badges.niagaMine;
+  const waiting = (count: number) => (ms ? `${count} menunggu` : `${count} waiting`);
+  const attention = ms ? "perlu perhatian" : "needs attention";
+  useTitleCount(parkTotal + niagaTotal);
 
   useEffect(() => {
     document.body.dataset.module = module;
@@ -146,11 +154,17 @@ export function Shell({ children }: { children: ReactNode }) {
           ) : null}
           <Link to="/parkir" aria-current={here(module === "parkir")} className="mod-link">
             <span className="mod-dot is-parkir" aria-hidden="true" />
-            {ms ? "Parkir" : "Parking"}
+            <span className="mod-label">
+              {ms ? "Parkir" : "Parking"}
+              <NavDot on={parkTotal > 0} srText={attention} />
+            </span>
           </Link>
           <Link to="/niaga" aria-current={here(module === "niaga")} className="mod-link">
             <span className="mod-dot is-niaga" aria-hidden="true" />
-            Ruang Niaga
+            <span className="mod-label">
+              Ruang Niaga
+              <NavDot on={niagaTotal > 0} srText={attention} />
+            </span>
           </Link>
         </nav>
         <div className="account">
@@ -188,10 +202,12 @@ export function Shell({ children }: { children: ReactNode }) {
             </Link>
             <Link to="/applications" aria-current={here(pathname === "/applications")}>
               {t.navApps}
+              <NavBadge count={badges.parkMine} srText={waiting} />
             </Link>
             {staff ? (
               <Link to="/admin" aria-current={here(pathname.startsWith("/admin"))}>
                 {t.navStaff}
+                <NavBadge count={badges.parkStaff} srText={waiting} />
               </Link>
             ) : null}
             {staff ? (
@@ -215,6 +231,7 @@ export function Shell({ children }: { children: ReactNode }) {
               aria-current={here(pathname === "/niaga")}
             >
               {ms ? "Permohonan saya" : "My applications"}
+              <NavBadge count={badges.niagaMine} srText={(n) => (ms ? `${n} keputusan baharu` : `${n} new ${n === 1 ? "decision" : "decisions"}`)} />
             </Link>
             <Link
               to="/niaga/apply"
@@ -226,6 +243,7 @@ export function Shell({ children }: { children: ReactNode }) {
             {niagaStaff ? (
               <Link to="/niaga/admin" aria-current={here(pathname.startsWith("/niaga/admin"))}>
                 {ms ? "Pentadbiran" : "Staff"}
+                <NavBadge count={badges.niagaStaff} srText={waiting} />
               </Link>
             ) : null}
           </div>
@@ -237,6 +255,32 @@ export function Shell({ children }: { children: ReactNode }) {
       <SiteFooter />
     </div>
   );
+}
+
+const TITLE_COUNT = /^\(\d+\+?\) /;
+
+/**
+ * Puts the total in the browser tab title, "(4) Laman ASiD", so staff notice
+ * new work from another tab. Route changes rewrite the title, so it watches
+ * the <title> element and adds the count back.
+ */
+function useTitleCount(total: number) {
+  useEffect(() => {
+    const prefix = total > 0 ? `(${total > 99 ? "99+" : total}) ` : "";
+    const apply = () => {
+      const base = document.title.replace(TITLE_COUNT, "");
+      const next = prefix + base;
+      if (document.title !== next) document.title = next;
+    };
+    apply();
+    const head = document.head;
+    const observer = new MutationObserver(apply);
+    observer.observe(head, { subtree: true, childList: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      document.title = document.title.replace(TITLE_COUNT, "");
+    };
+  }, [total]);
 }
 
 /** Whether the signed-in person has a Ruang Niaga staff role. */

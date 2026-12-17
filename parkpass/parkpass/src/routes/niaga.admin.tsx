@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { refreshNavBadges } from "@/lib/nav-badges";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Printer, Search, Trash2, X } from "lucide-react";
 import { RequireAuth } from "@/components/app-shell";
@@ -82,6 +83,7 @@ function AdminPage() {
       const [apps, lots] = await Promise.all([listNiagaApplications(), listNiagaLots()]);
       setData({ apps, lots });
       setError(null);
+      void refreshNavBadges();
     } catch (err) {
       setError(loadError(err));
     }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { markNiagaSeen, refreshNavBadges } from "@/lib/nav-badges";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { RequireAuth } from "@/components/app-shell";
@@ -34,7 +35,16 @@ function NiagaHome() {
     let cancel = false;
     setError(null);
     listMyNiaga()
-      .then((result) => !cancel && setRows(result))
+      .then((result) => {
+        if (cancel) return;
+        setRows(result);
+        // Opening My applications reads any new decisions: clear the badge.
+        if (result.some((row) => row.status !== "pending")) {
+          void markNiagaSeen()
+            .then(() => refreshNavBadges())
+            .catch(() => {});
+        }
+      })
       .catch((err: unknown) => {
         if (cancel) return;
         setRows([]);

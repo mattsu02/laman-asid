@@ -1,4 +1,5 @@
 import { StatusStamp } from "@/components/status-stamp";
+import { refreshNavBadges } from "@/lib/nav-badges";
 import { Plate } from "@/components/plate";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -433,6 +434,7 @@ function LettersPanel() {
         if (!cancel) {
           setRows(result.applications);
           setError(null);
+          void refreshNavBadges();
         }
       })
       .catch(() => {
@@ -686,6 +688,7 @@ function ReviewCard({
       attach_letter: t.letterDone,
       assign_slot: t.bayDone,
     };
+    void refreshNavBadges();
     const mailed = action === "accept" || action === "reject" || action === "mark_paid" || action === "attach_letter";
     if (result.mailWarning) {
       void alertError(t.mailFail, result.mailWarning);
