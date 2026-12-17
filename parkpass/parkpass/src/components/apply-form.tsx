@@ -174,7 +174,7 @@ export function ApplyForm() {
     <section className="apply-layout" id="apply">
       <form className="stack" onSubmit={onSubmit}>
         <div className="apply-head">
-          <h2>{t.applyTitle}</h2>
+          <h1>{t.applyTitle}</h1>
           <p className="lede">{t.applyLede}</p>
         </div>
         {!authPending && !user ? <p className="signin-note">{t.signInToKeep}</p> : null}

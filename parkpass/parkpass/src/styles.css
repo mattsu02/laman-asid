@@ -326,7 +326,7 @@ html[data-theme="dark"] {
 }
 .page:focus { outline: none; }
 .page > .stack:first-child,
-.page > section:first-child:not(.hero),
+.page > section:first-child:not(.hero):not(.apply-layout),
 .page > article:first-child { margin-top: 2.5rem; }
 
 /* ───────────── Home hero: the campus entrance, darkened so the copy reads */
@@ -789,7 +789,7 @@ html[data-theme="dark"] {
 @media (min-width: 1000px) {
   .apply-layout { grid-template-columns: minmax(0, 1fr) 21rem; align-items: start; gap: 2.5rem; }
 }
-.apply-head h2 { margin: 0; font-size: clamp(2rem, 3.6vw, 2.6rem); }
+.apply-head h1 { margin: 0; font-size: clamp(2rem, 3.6vw, 2.6rem); }
 .apply-head .lede { margin-top: 0.4rem; }
 
 .step {
