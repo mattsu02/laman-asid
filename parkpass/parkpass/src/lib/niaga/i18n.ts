@@ -262,6 +262,8 @@ const ms = {
   letterSaved: (ref: string) => `Salinan ${ref} disimpan.`,
   archive: "Salinan tersimpan",
   archiveEmpty: "Belum ada salinan disimpan.",
+  letterTooLong:
+    "Halaman ini melebihi satu helaian A4, jadi pengaki surat akan tercetak pada halaman berasingan. Pendekkan teks tempat jika boleh.",
   savedBy: (who: string) => `oleh ${who}`,
   // settings
   staffTitle: "Staf Ruang Niaga",
@@ -530,6 +532,8 @@ const en: NiagaCopy = {
   letterSaved: (ref) => `Copy of ${ref} saved.`,
   archive: "Saved copies",
   archiveEmpty: "No saved copies yet.",
+  letterTooLong:
+    "This page runs past one A4 sheet, so the letterhead footer would print on a page of its own. Shorten the venue text if you can.",
   savedBy: (who) => `by ${who}`,
   staffTitle: "Ruang Niaga staff",
   staffHint: "Staff get access when they sign in with this email, once it is verified.",

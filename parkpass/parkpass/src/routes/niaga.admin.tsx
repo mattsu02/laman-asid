@@ -1129,6 +1129,22 @@ function LettersTab({
     return () => observer.disconnect();
   }, [app]);
 
+  // The letterhead footer sits at the bottom of each A4 sheet. If a sheet's
+  // content grows past A4, the footer would print on a page of its own: warn.
+  const [tooLong, setTooLong] = useState(false);
+  useEffect(() => {
+    const desk = deskRef.current;
+    if (!desk || typeof ResizeObserver === "undefined") return;
+    const check = () => {
+      const sheets = Array.from(desk.querySelectorAll<HTMLElement>(".lt-sheet"));
+      setTooLong(sheets.some((sheet) => sheet.offsetHeight / sheet.offsetWidth > 297 / 210 + 0.005));
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    desk.querySelectorAll(".lt-sheet").forEach((sheet) => observer.observe(sheet));
+    return () => observer.disconnect();
+  }, [app, fields, mode]);
+
   useEffect(() => {
     setFields(app ? defaultLetterFields(app) : null);
     // Only when a different tenant is picked; edits stay while data reloads.
@@ -1312,6 +1328,11 @@ function LettersTab({
           </div>
         </form>
         <div className="paper-desk" aria-label={n.modes[mode]} ref={deskRef}>
+          {tooLong ? (
+            <p className="notice notice-amber paper-warn" role="status">
+              {n.letterTooLong}
+            </p>
+          ) : null}
           <div className="paper-scale" style={{ zoom: zoom }}>
             <LetterDoc app={app} fields={fields} mode={mode} />
           </div>

@@ -42,31 +42,32 @@ export function defaultVenue(app: Pick<NiagaApplication, "lot">): string {
     : "Anjung Dengkil / Kampus Dengkil";
 }
 
+/**
+ * The official UiTM Kampus Dengkil letterhead (LH Dengkil 7 Dekad), cut into
+ * its header and footer strips. They are <img> elements, not CSS backgrounds,
+ * because browsers leave backgrounds off when printing by default.
+ */
 function Header() {
   return (
-    <div className="lt-head">
-      <div>
-        <div className="lt-uni">UNIVERSITI TEKNOLOGI MARA</div>
-        <div className="lt-branch">Cawangan Selangor • Kampus Dengkil</div>
-        <div className="lt-addr">
-          Pusat Asasi UiTM, 43800 Dengkil, Selangor Darul Ehsan, Malaysia
-        </div>
-      </div>
-      <div className="lt-contact">
-        <div className="lt-strong">JKTSRN UiTM ASiD</div>
-        <div>Tel: 03-8924 5200</div>
-        <div>E-mel: hep.asasi.uitm@uitm.edu.my</div>
-      </div>
-    </div>
+    <img
+      className="lt-lh lt-lh-head"
+      src="/letterhead/dengkil-header.jpg"
+      alt="Universiti Teknologi MARA, Cawangan Selangor Kampus Dengkil. Evolusi 7 Dekad."
+      width={1785}
+      height={290}
+    />
   );
 }
 
 function Footer() {
   return (
-    <div className="lt-foot">
-      Surat ini adalah cetakan berkomputer Jawatankuasa Teknikal Sewa Ruang Niaga (JKTSRN), UiTM
-      Cawangan Selangor Kampus Dengkil.
-    </div>
+    <img
+      className="lt-lh lt-lh-foot"
+      src="/letterhead/dengkil-footer.jpg"
+      alt="Universiti Teknologi MARA, Cawangan Selangor Kampus Dengkil, 43800 Dengkil, Selangor. Tel (+603) 8924 5200 / 5213."
+      width={1785}
+      height={276}
+    />
   );
 }
 
@@ -398,8 +399,16 @@ export function usePrintLetter() {
     if (!job) return;
     const done = () => setJob(null);
     window.addEventListener("afterprint", done);
-    const timer = window.setTimeout(() => window.print(), 60);
+    let cancelled = false;
+    // Wait for the letterhead images, or the first print comes out without them.
+    const timer = window.setTimeout(() => {
+      const images = Array.from(document.querySelectorAll<HTMLImageElement>("#niaga-print img"));
+      void Promise.all(images.map((img) => img.decode().catch(() => undefined))).then(() => {
+        if (!cancelled) window.print();
+      });
+    }, 60);
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
       window.removeEventListener("afterprint", done);
     };

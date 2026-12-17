@@ -3,9 +3,11 @@ import { CrossSiteRequestError, assertRequestIsolation } from "@/lib/auth/isolat
 import { getSql } from "@/lib/db";
 import { formatRm } from "@/lib/parkpass/format";
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
-import evolusiB64 from "./letterhead/evolusi.png.b64?raw";
-import uitmB64 from "./letterhead/uitm-dengkil.png.b64?raw";
-import isoHatikuB64 from "./letterhead/iso-hatiku.png.b64?raw";
+// The official UiTM Kampus Dengkil letterhead (LH Dengkil 7 Dekad), cut into
+// its header and footer strips. Both are full page width, so they are drawn
+// edge to edge and keep the template's exact layout.
+import headerB64 from "./letterhead/dengkil-header.jpg.b64?raw";
+import footerB64 from "./letterhead/dengkil-footer.jpg.b64?raw";
 import jawi01 from "./letterhead/jawi/01.png.b64?raw";
 import jawi02 from "./letterhead/jawi/02.png.b64?raw";
 import jawi03 from "./letterhead/jawi/03.png.b64?raw";
@@ -152,37 +154,20 @@ function logoBytes(raw: string): Uint8Array {
   return Uint8Array.from(Buffer.from(raw.replace(/\s+/g, ""), "base64"));
 }
 
-function drawFooter(page: PDFPage, font: PDFFont, bold: PDFFont, mark: PDFImage) {
-  page.drawLine({
-    start: { x: 48, y: 86 },
-    end: { x: PAGE_W - 48, y: 86 },
-    thickness: 0.8,
-    color: rgb(0, 0, 0),
-  });
-  const lines = [
-    "Universiti Teknologi MARA",
-    "Cawangan Selangor Kampus Dengkil",
-    "43600 Dengkil, Selangor, MALAYSIA",
-    "Tel: (+603) 5924 5200 / 5213",
-    "E-mel: penolongrektordengkil@uitm.edu.my",
-    "Laman web: https://selangor.uitm.edu.my",
-  ];
-  let y = 72;
-  lines.forEach((line, index) => {
-    page.drawText(line, { x: 48, y, size: 8, font: index === 0 ? bold : font, color: rgb(0, 0, 0) });
-    y -= 10;
-  });
-  const markH = 68;
-  const markW = mark.width * (markH / mark.height);
-  page.drawImage(mark, {
-    x: PAGE_W - 48 - markW,
-    y: 10,
-    width: markW,
-    height: markH,
-  });
+type Letterhead = { header: PDFImage; footer: PDFImage };
+
+/** Top of the body area: just under the header strip, with a small gap. */
+const BODY_TOP = PAGE_H - 106;
+
+/** Draws the template's header and footer on a letter page. */
+function drawLetterhead(page: PDFPage, lh: Letterhead) {
+  const headerH = PAGE_W * (lh.header.height / lh.header.width);
+  const footerH = PAGE_W * (lh.footer.height / lh.footer.width);
+  page.drawImage(lh.header, { x: 0, y: PAGE_H - headerH, width: PAGE_W, height: headerH });
+  page.drawImage(lh.footer, { x: 0, y: 0, width: PAGE_W, height: footerH });
 }
 
-function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont, evolusi: PDFImage, uitm: PDFImage, mark: PDFImage, jawi: PDFImage[]) {
+function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont, lh: Letterhead, jawi: PDFImage[]) {
   const issued = issuedOn(new Date());
   const name = row.full_name?.trim() || "—";
   const address = (row.address ?? "").trim() || "—";
@@ -194,29 +179,9 @@ function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont
     `(Bayaran Sewaan Ruang hendaklah dibayar ke nombor akaun ${PAYMENT.accountNumber} - ${PAYMENT.bankName} atas nama ${PAYMENT.accountName}).`;
 
   const page = pdf.addPage([PAGE_W, PAGE_H]);
-  const barH = 20;
-  page.drawRectangle({ x: 0, y: PAGE_H - barH, width: PAGE_W, height: barH, color: rgb(0, 0, 0) });
-  const site = "www.uitm.edu.my";
-  const siteSize = 9;
-  page.drawText(site, {
-    x: (PAGE_W - font.widthOfTextAtSize(site, siteSize)) / 2,
-    y: PAGE_H - 14,
-    size: siteSize,
-    font,
-    color: rgb(1, 1, 1),
-  });
+  drawLetterhead(page, lh);
 
-  const logoH = 52;
-  const evolusiW = evolusi.width * (logoH / evolusi.height);
-  const uitmW = uitm.width * (logoH / uitm.height);
-  const logoGap = 14;
-  const logosW = evolusiW + logoGap + uitmW;
-  const logosX = (PAGE_W - logosW) / 2;
-  const logoY = PAGE_H - barH - 10 - logoH;
-  page.drawImage(evolusi, { x: logosX, y: logoY, width: evolusiW, height: logoH });
-  page.drawImage(uitm, { x: logosX + evolusiW + logoGap, y: logoY, width: uitmW, height: logoH });
-
-  let y = logoY - 26;
+  let y = BODY_TOP;
   page.drawText("JAWATANKUASA TEKNIKAL", { x: 48, y, size: 11, font: bold });
   const colonX = 392;
   const valueX = colonX + 12;
@@ -320,10 +285,9 @@ function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont
     });
     y -= height;
   }
-  drawFooter(page, font, bold, mark);
-
   const next = pdf.addPage([PAGE_W, PAGE_H]);
-  let y2 = PAGE_H - 56;
+  drawLetterhead(next, lh);
+  let y2 = BODY_TOP;
   next.drawText(`Surat kami : ${REF}`, { x: 48, y: y2, size: 11, font });
   y2 -= 28;
   const terms = wrap(
@@ -369,7 +333,6 @@ function drawLetter(pdf: PDFDocument, row: PackRow, font: PDFFont, bold: PDFFont
     next.drawText(line, { x: 48, y: y2, size: 11, font });
     y2 -= 14;
   }
-  drawFooter(next, font, bold, mark);
 }
 
 async function appendFile(pdf: PDFDocument, font: PDFFont, bold: PDFFont, title: string, mime: string, bytes: Uint8Array) {
@@ -460,11 +423,12 @@ export async function handleApprovalPack(request: Request, applicationId: string
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.TimesRoman);
   const bold = await pdf.embedFont(StandardFonts.TimesRomanBold);
-  const evolusi = await pdf.embedPng(logoBytes(evolusiB64));
-  const uitm = await pdf.embedPng(logoBytes(uitmB64));
-  const mark = await pdf.embedPng(logoBytes(isoHatikuB64));
+  const lh: Letterhead = {
+    header: await pdf.embedJpg(logoBytes(headerB64)),
+    footer: await pdf.embedJpg(logoBytes(footerB64)),
+  };
   const jawi = await Promise.all(JAWI_B64.map((raw) => pdf.embedPng(logoBytes(raw))));
-  drawLetter(pdf, row, font, bold, evolusi, uitm, mark, jawi);
+  drawLetter(pdf, row, font, bold, lh, jawi);
 
   const missing: string[] = [];
   for (const item of attachments) {
