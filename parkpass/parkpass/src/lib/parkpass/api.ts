@@ -3,6 +3,7 @@ import { getSql, type Sql } from "@/lib/db";
 import { mailForReview, letterMail, sendApplicantMail, type MailApplication } from "@/lib/parkpass/mail.server";
 import { authMiddleware } from "@/lib/auth/middleware";
 import {
+  REJECT_REASON_MAX,
   amountSchema,
   applicationSchema,
   parkpassMessage,
@@ -86,6 +87,8 @@ export type MyApplication = {
   icPath: string | null;
   createdAt: string;
   purgedAt: string | null;
+  /** Why staff rejected it. Set only on rejected applications, until the 30-day purge. */
+  rejectReason: string | null;
   events: AppEvent[];
 };
 
@@ -216,6 +219,7 @@ type AppRow = {
   ic_path: string | null;
   created_at: string;
   purged_at: string | null;
+  reject_reason: string | null;
   applicant_email?: string | null;
   applicant_name?: string | null;
   events?: unknown;
@@ -277,6 +281,7 @@ function mapApplication(row: AppRow): MyApplication {
     icPath: row.ic_path,
     createdAt: row.created_at,
     purgedAt: row.purged_at,
+    rejectReason: row.reject_reason?.trim() || null,
     events: asEvents(row.events),
   };
 }
@@ -367,6 +372,7 @@ export const listMyApplications = createServerFn({ method: "GET" })
         a.ic_path,
         to_char(a.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as created_at,
         to_char(a.purged_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as purged_at,
+        a.reject_reason,
         coalesce((
           select json_agg(json_build_object(
             'action', e.action,
@@ -512,6 +518,7 @@ export const listStaffApplications = createServerFn({ method: "GET" })
         a.ic_path,
         to_char(a.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as created_at,
         to_char(a.purged_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as purged_at,
+        a.reject_reason,
         coalesce((
           select json_agg(json_build_object(
             'action', e.action,
@@ -720,6 +727,7 @@ export const reviewApplication = createServerFn({ method: "POST" })
       amount?: unknown;
       letterPath?: unknown;
       slotId?: unknown;
+      reason?: unknown;
     };
     const action = body.action;
     if (
@@ -744,7 +752,10 @@ export const reviewApplication = createServerFn({ method: "POST" })
     const letterPath = typeof body.letterPath === "string" ? body.letterPath : null;
     const slotId = typeof body.slotId === "string" && body.slotId.trim() ? body.slotId.trim() : null;
     if (action === "assign_slot" && !slotId) throw new Error("Choose a parking bay");
-    return { applicationId: body.applicationId, action, amount, letterPath, slotId };
+    const reason = typeof body.reason === "string" && body.reason.trim() ? body.reason.trim() : null;
+    if (action === "reject" && !reason) throw new Error("Write a reason for the applicant");
+    if (reason && reason.length > REJECT_REASON_MAX) throw new Error("Keep the reason to 500 characters or fewer");
+    return { applicationId: body.applicationId, action, amount, letterPath, slotId, reason: action === "reject" ? reason : null };
   })
   .middleware([authMiddleware])
   .handler(async ({ context, data }): Promise<{ ok: true; mailWarning?: string } | { ok: false; message: string }> => {
@@ -758,7 +769,8 @@ export const reviewApplication = createServerFn({ method: "POST" })
           ${data.action},
           ${data.amount},
           ${data.letterPath},
-          ${data.slotId}
+          ${data.slotId},
+          ${data.reason}
         )
       `;
       if (data.action === "accept" || data.action === "reject" || data.action === "mark_paid" || data.action === "attach_letter") {
@@ -793,6 +805,7 @@ async function notifyApplicant(
     payment_status: string | null;
     zone_name: string | null;
     slot_code: string | null;
+    reject_reason: string | null;
   }>`
     select
       u.email,
@@ -803,7 +816,8 @@ async function notifyApplicant(
       a.payment_amount::text as payment_amount,
       a.payment_status,
       z.name as zone_name,
-      s.code as slot_code
+      s.code as slot_code,
+      a.reject_reason
     from applications a
     join "user" u on u.id = a.user_id
     left join slots s on s.id = a.slot_id
@@ -822,6 +836,7 @@ async function notifyApplicant(
     paymentStatus: row.payment_status,
     zoneName: row.zone_name,
     slotCode: row.slot_code,
+    rejectReason: row.reject_reason,
   };
   const message = action === "attach_letter" ? letterMail(mailRow) : mailForReview(action, mailRow);
   if (!message) return null;

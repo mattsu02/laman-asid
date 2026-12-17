@@ -556,6 +556,33 @@ html[data-theme="dark"] {
 .btn-cone { color: var(--stop); border-color: var(--stop); background: var(--surface); }
 .btn-cone:hover:not(:disabled) { background: var(--stop-soft); }
 
+/* Staff reject a pending application with a reason the applicant will read. */
+.reject-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  align-items: start;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--line);
+}
+.reject-row > .btn { margin-top: 1.55rem; }
+.reason-hint { display: flex; justify-content: space-between; gap: 1rem; }
+.reason-hint > span:last-child { font-variant-numeric: tabular-nums; flex: none; }
+@media (max-width: 560px) {
+  .reject-row { grid-template-columns: 1fr; }
+  .reject-row > .btn { margin-top: 0; justify-self: start; }
+}
+
+/* The reason, as staff and the applicant see it on a rejected application. */
+.reject-reason {
+  border-left: 3px solid var(--stop);
+  background: var(--stop-soft);
+  border-radius: 0 8px 8px 0;
+  padding: 0.7rem 0.9rem;
+}
+.reject-reason strong { display: block; font-size: 0.88rem; color: var(--stop); }
+.reject-reason p { margin: 0.2rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+
 .linkish {
   min-height: 32px;
   padding: 0;

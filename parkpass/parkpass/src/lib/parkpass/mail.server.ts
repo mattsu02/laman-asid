@@ -19,6 +19,8 @@ export type MailApplication = {
   paymentStatus: string | null;
   zoneName: string | null;
   slotCode: string | null;
+  /** Staff's reason, sent with a rejection. */
+  rejectReason?: string | null;
 };
 
 export async function sendApplicantMail(
@@ -103,6 +105,7 @@ export function mailForReview(action: "accept" | "reject" | "mark_paid", row: Ma
         "Your parking application was not accepted.",
         who(row),
         "",
+        ...(row.rejectReason?.trim() ? ["Reason from staff:", row.rejectReason.trim(), ""] : []),
         "You can submit a new application from the Laman ASiD site.",
         link,
       ].join("\n"),

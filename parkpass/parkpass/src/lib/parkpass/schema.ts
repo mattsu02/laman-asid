@@ -131,6 +131,9 @@ export const applicationSchema = applicationFieldObject
 
 export type ApplicationInput = z.infer<typeof applicationSchema>;
 
+/** Longest rejection reason staff can send; the database enforces the same limit. */
+export const REJECT_REASON_MAX = 500;
+
 export const amountSchema = z
   .string()
   .trim()

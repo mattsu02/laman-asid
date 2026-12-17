@@ -231,6 +231,12 @@ function ApplicationCard({
         <StatusStamp status={row.status} label={statusText(row.status, t)} />
       </div>
       {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
+      {row.status === "rejected" && row.rejectReason ? (
+        <div className="reject-reason">
+          <strong>{t.reasonFromStaff}</strong>
+          <p>{row.rejectReason}</p>
+        </div>
+      ) : null}
       {permitLive ? <DigitalPermit row={row} /> : null}
       {permitLive ? null : (
         <>

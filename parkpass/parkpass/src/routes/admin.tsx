@@ -28,7 +28,7 @@ import {
 import { apiUrl, deliverFile, downloadName, fetchPrivateFile, openPrivateFile, uploadPrivateFile } from "@/lib/parkpass/files";
 import { endingThisMonth, rentalQuote } from "@/lib/parkpass/format";
 import { payText, roleText, statusText, textOf, uiDate, uiRm, useI18n } from "@/lib/parkpass/i18n";
-import { pageMeta, zoneSchema, type Role, type SlotStatus } from "@/lib/parkpass/schema";
+import { REJECT_REASON_MAX, pageMeta, zoneSchema, type Role, type SlotStatus } from "@/lib/parkpass/schema";
 import { alertConfirm, alertError, alertSuccess } from "@/lib/parkpass/alert";
 
 type Tab = "zones" | "applications" | "letters" | "users";
@@ -629,7 +629,10 @@ function ReviewCard({
   const quote = rentalQuote(row.startDate, row.endDate);
   const [amount, setAmount] = useState(row.paymentAmount ?? quote?.amount ?? "");
   const [slotId, setSlotId] = useState(row.slotId ?? "");
+  const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const reasonId = `reject-reason-${row.id}`;
 
   useEffect(() => {
     setSlotId(row.slotId ?? "");
@@ -641,7 +644,18 @@ function ReviewCard({
 
   async function act(action: "accept" | "reject" | "mark_paid" | "set_amount" | "attach_letter" | "assign_slot", letterPath?: string) {
     if (action === "reject") {
-      const confirmed = await alertConfirm(t.rejectTitle, t.rejectBody, t.reject);
+      const why = reason.trim();
+      const problem = !why
+        ? "Write a reason for the applicant"
+        : why.length > REJECT_REASON_MAX
+          ? "Keep the reason to 500 characters or fewer"
+          : null;
+      if (problem) {
+        setReasonError(textOf(lang, problem));
+        document.getElementById(reasonId)?.focus();
+        return;
+      }
+      const confirmed = await alertConfirm(t.rejectTitle, t.rejectBody, t.reject, { danger: true });
       if (!confirmed) return;
     }
     if (action === "mark_paid") {
@@ -656,6 +670,7 @@ function ReviewCard({
         amount: amount.trim() || undefined,
         letterPath,
         slotId: action === "accept" || action === "assign_slot" ? slotId : undefined,
+        reason: action === "reject" ? reason.trim() : undefined,
       },
     });
     setBusy(false);
@@ -704,6 +719,12 @@ function ReviewCard({
       </div>
       {row.purgedAt ? <p className="notice">{t.purgedNotice}</p> : null}
       {endingThisMonth(row.endDate, row.status) ? <p className="notice">{t.endingNotice}</p> : null}
+      {row.status === "rejected" && row.rejectReason ? (
+        <div className="reject-reason">
+          <strong>{t.rejectReason}</strong>
+          <p>{row.rejectReason}</p>
+        </div>
+      ) : null}
       <dl className="facts">
         <div><dt>{t.email}</dt><dd>{row.applicantEmail}</dd></div>
         <div><dt>{t.phone}</dt><dd>{row.phone}</dd></div>
@@ -748,6 +769,30 @@ function ReviewCard({
             {quote ? <small className="hint">{t.suggested(quote.days, quote.amount)}</small> : null}
           </label>
           <button type="button" className="btn btn-signal" disabled={busy} onClick={() => void act("accept")}>{busy ? <Spinner /> : null}{t.accept}</button>
+        </div>
+      ) : null}
+      {isAdmin && row.status === "pending" ? (
+        <div className="reject-row">
+          <label className="field" htmlFor={reasonId}>
+            <span>{t.rejectReason}</span>
+            <textarea
+              id={reasonId}
+              value={reason}
+              rows={3}
+              maxLength={REJECT_REASON_MAX}
+              aria-invalid={reasonError ? true : undefined}
+              aria-describedby={`${reasonId}-hint${reasonError ? ` ${reasonId}-err` : ""}`}
+              onChange={(event) => {
+                setReason(event.target.value);
+                if (reasonError) setReasonError(null);
+              }}
+            />
+            <small className="hint reason-hint" id={`${reasonId}-hint`}>
+              <span>{t.rejectReasonHint}</span>
+              <span aria-hidden="true">{t.rejectReasonCount(reason.length, REJECT_REASON_MAX)}</span>
+            </small>
+            {reasonError ? <small className="err" id={`${reasonId}-err`} role="alert">{reasonError}</small> : null}
+          </label>
           <button type="button" className="btn btn-cone" disabled={busy} onClick={() => void act("reject")}>{busy ? <Spinner /> : null}{t.reject}</button>
         </div>
       ) : null}

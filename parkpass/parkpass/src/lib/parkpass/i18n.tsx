@@ -288,6 +288,10 @@ export type Copy = {
   letterPdf: string;
   rejectTitle: string;
   rejectBody: string;
+  rejectReason: string;
+  rejectReasonHint: string;
+  rejectReasonCount: (used: number, max: number) => string;
+  reasonFromStaff: string;
   paidTitle: string;
   paidBody: string;
   notSaved: string;
@@ -647,7 +651,11 @@ const en: Copy = {
   markPaid: "Mark paid",
   letterPdf: "Approval letter PDF",
   rejectTitle: "Reject this application?",
-  rejectBody: "The applicant will see it as rejected.",
+  rejectBody: "The applicant gets your reason by email and sees it on My applications.",
+  rejectReason: "Reason for rejecting",
+  rejectReasonHint: "Sent to the applicant. Say what to fix if they apply again.",
+  rejectReasonCount: (used, max) => `${used}/${max}`,
+  reasonFromStaff: "Reason from staff",
   paidTitle: "Mark this payment as paid?",
   paidBody: "Do this only after the receipt is correct.",
   notSaved: "Not saved",
@@ -1007,7 +1015,11 @@ const ms: Copy = {
   markPaid: "Tanda sudah bayar",
   letterPdf: "PDF surat kelulusan",
   rejectTitle: "Tolak permohonan ini?",
-  rejectBody: "Pemohon akan nampak status ditolak.",
+  rejectBody: "Pemohon akan terima sebab anda melalui e-mel dan nampak di Permohonan saya.",
+  rejectReason: "Sebab penolakan",
+  rejectReasonHint: "Dihantar kepada pemohon. Nyatakan apa yang perlu dibetulkan jika memohon semula.",
+  rejectReasonCount: (used, max) => `${used}/${max}`,
+  reasonFromStaff: "Sebab daripada staf",
   paidTitle: "Tanda bayaran ini sebagai sudah dibayar?",
   paidBody: "Lakukan hanya selepas resit disahkan betul.",
   notSaved: "Tidak disimpan",
@@ -1109,6 +1121,8 @@ const knownMs: Record<string, string> = {
   "You cannot delete your own account": "Anda tidak boleh padam akaun sendiri",
   "The last admin cannot be deleted": "Admin terakhir tidak boleh dipadam",
   "User not found": "Pengguna tidak dijumpai",
+  "Write a reason for the applicant": "Tulis sebab untuk pemohon",
+  "Keep the reason to 500 characters or fewer": "Hadkan sebab kepada 500 aksara atau kurang",
 };
 
 export function readLang(): Lang {
